@@ -191,11 +191,11 @@
     // Repetido aqui porque o .dark fica no <body> e o var() resolve onde é declarado
     --brand-text: var(--blue-11);
 
-    // Botão primário no escuro: mantém o laranja com texto carvão até a
-    // variante escura própria (C4).
-    --button-primary-bg: 234 98 45;
-    --button-primary-hover: 240 120 74;
-    --button-primary-active: 212 85 31;
+    // Botão primário no escuro (Q14): o carvão sumiria sobre o fundo escuro,
+    // então inverte para creme com texto carvão (15,5:1; 15,5:1 contra o fundo).
+    --button-primary-bg: 248 241 231;
+    --button-primary-hover: 255 255 255;
+    --button-primary-active: 230 222 207;
     --button-primary-fg: 27 26 26;
 
     // slate: neutros quentes ancorados no Preto Finture
