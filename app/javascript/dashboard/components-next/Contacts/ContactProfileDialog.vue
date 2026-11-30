@@ -519,11 +519,16 @@ defineExpose({ open, close });
         </section>
 
         <!-- Abas: Conversas / Anexos -->
-        <div class="flex items-center gap-1 border-b border-n-weak">
+        <div
+          class="flex items-center gap-1 border-b border-n-weak"
+          role="tablist"
+        >
           <button
             v-for="tab in tabs"
             :key="tab.key"
             type="button"
+            role="tab"
+            :aria-selected="activeTab === tab.key"
             class="inline-flex items-center gap-1.5 px-3 py-2 -mb-px text-sm border-b-2 transition-colors"
             :class="
               activeTab === tab.key

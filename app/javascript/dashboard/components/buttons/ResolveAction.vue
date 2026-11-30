@@ -208,6 +208,9 @@ useEmitter(CMD_RESOLVE_CONVERSATION, onCmdResolveConversation);
       <Button
         v-if="showAdditionalActions"
         ref="arrowDownButtonRef"
+        :aria-label="t('CONVERSATION.HEADER.MORE_ACTIONS')"
+        aria-haspopup="menu"
+        :aria-expanded="showActionsDropdown"
         icon="i-lucide-chevron-down"
         :disabled="isLoading"
         size="sm"

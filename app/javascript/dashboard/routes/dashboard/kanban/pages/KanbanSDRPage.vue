@@ -340,11 +340,14 @@ onMounted(async () => {
     <!-- Abas -->
     <nav
       class="flex items-center flex-shrink-0 gap-1 px-4 border-b border-n-weak"
+      role="tablist"
     >
       <button
         v-for="tab in tabs"
         :key="tab.key"
         type="button"
+        role="tab"
+        :aria-selected="activeTab === tab.key"
         class="relative flex items-center gap-1.5 px-3 -mb-px text-sm font-medium transition-colors border-b-2 h-9"
         :class="
           activeTab === tab.key

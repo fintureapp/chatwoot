@@ -20,7 +20,11 @@ import {
 } from './helper/pushHelper';
 import ReconnectService from 'dashboard/helper/ReconnectService';
 import { useUISettings } from 'dashboard/composables/useUISettings';
-import { initUnreadFaviconBadge } from './helper/AudioAlerts/faviconHelper';
+import {
+  initUnreadFaviconBadge,
+  setBaseTitle,
+} from './helper/AudioAlerts/faviconHelper';
+import { sectionLabelKey, buildPageTitle } from './helper/pageTitle';
 
 export default {
   name: 'App',
@@ -54,6 +58,8 @@ export default {
     return {
       latestChatwootVersion: null,
       reconnectService: null,
+      // INSTALLATION_NAME, que o vueapp.html.erb põe no <title>.
+      productName: document.title.trim(),
     };
   },
   computed: {
@@ -69,6 +75,14 @@ export default {
   },
 
   watch: {
+    // Título da aba com o nome da página (WCAG 2.4.2).
+    '$route.path': {
+      immediate: true,
+      handler(path) {
+        const key = sectionLabelKey(path);
+        setBaseTitle(buildPageTitle(key ? this.$t(key) : '', this.productName));
+      },
+    },
     currentAccountId: {
       immediate: true,
       handler() {
@@ -102,6 +116,12 @@ export default {
     setLocale(locale) {
       if (locale) {
         this.$root.$i18n.locale = locale;
+        // Idioma do documento para leitores de tela e hifenização (pt_BR → pt-BR).
+        document.documentElement.lang = locale.replace('_', '-');
+        const key = sectionLabelKey(this.$route?.path);
+        if (key) {
+          setBaseTitle(buildPageTitle(this.$t(key), this.productName));
+        }
       }
     },
     async initializeAccount() {

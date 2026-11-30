@@ -177,6 +177,9 @@ const onMenuAction = ({ action }) => {
         class="flex items-center justify-center rounded-lg size-7 text-n-slate-10 hover:bg-n-alpha-2 hover:text-n-slate-12 transition-colors"
         :class="{ 'bg-n-alpha-2 text-n-slate-12': isMenuOpen }"
         :title="$t('KANBAN.CARD.MORE_ACTIONS')"
+        :aria-label="$t('KANBAN.CARD.MORE_ACTIONS')"
+        aria-haspopup="menu"
+        :aria-expanded="isMenuOpen"
         @click.stop="toggleMenu()"
       >
         <Icon icon="i-lucide-more-horizontal" class="size-4" />

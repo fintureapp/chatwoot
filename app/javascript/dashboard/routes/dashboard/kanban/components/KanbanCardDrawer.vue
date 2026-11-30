@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, nextTick, inject } from 'vue';
+import { ref, computed, watch, nextTick, inject, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { KANBAN_VIEW_STATE_KEY } from 'dashboard/routes/dashboard/kanban/composables/useKanbanViewState';
@@ -291,6 +291,33 @@ onKeyStroke('Escape', () => {
   if (props.open) close();
 });
 
+// Diálogo modal (C-11): o fundo fica inerte enquanto o drawer está aberto, o
+// foco entra no drawer e volta para quem o abriu (o card) ao fechar.
+const closeButtonRef = ref(null);
+let focusBeforeOpen = null;
+const setBackgroundInert = value => {
+  const appRoot = document.getElementById('app');
+  if (appRoot) appRoot.inert = value;
+};
+watch(
+  () => props.open,
+  async (open, wasOpen) => {
+    if (open) {
+      focusBeforeOpen = document.activeElement;
+      setBackgroundInert(true);
+      await nextTick();
+      if (!props.intent) closeButtonRef.value?.focus();
+      return;
+    }
+    if (!wasOpen) return;
+    setBackgroundInert(false);
+    focusBeforeOpen?.focus?.();
+    focusBeforeOpen = null;
+  },
+  { immediate: true }
+);
+onBeforeUnmount(() => setBackgroundInert(false));
+
 // Ao abrir: busca notas e aplica o "intent" (foco em nota / edição de próxima ação).
 watch(
   () => [props.open, props.conversationId],
@@ -323,6 +350,9 @@ watch(
     <Transition name="kanban-drawer-slide">
       <aside
         v-if="open"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="kanban-drawer-title"
         class="fixed inset-y-0 z-50 flex flex-col w-full max-w-md shadow-xl ltr:right-0 rtl:left-0 bg-n-solid-1 border-n-weak ltr:border-l rtl:border-r"
       >
         <!-- Header -->
@@ -336,14 +366,19 @@ watch(
             rounded-full
           />
           <div class="flex flex-col min-w-0">
-            <h2 class="text-base font-medium truncate text-n-slate-12">
+            <h2
+              id="kanban-drawer-title"
+              class="text-base font-medium truncate text-n-slate-12"
+            >
               {{ record?.meta?.sender?.name || NOT_INFORMED() }}
             </h2>
             <span class="text-xs text-n-slate-11">{{ currentStage }}</span>
           </div>
           <button
+            ref="closeButtonRef"
             class="flex items-center justify-center ml-auto rounded-md size-8 text-n-slate-11 hover:bg-n-alpha-2 hover:text-n-slate-12"
             :title="$t('KANBAN.DRAWER.CLOSE')"
+            :aria-label="$t('KANBAN.DRAWER.CLOSE')"
             @click="close"
           >
             <Icon icon="i-lucide-x" class="size-5" />

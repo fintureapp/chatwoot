@@ -44,9 +44,13 @@ const onTabClick = event => {
 
 <template>
   <li
+    role="presentation"
     class="flex-shrink-0 my-0 mx-2 ltr:first:ml-0 rtl:first:mr-0 ltr:last:mr-0 rtl:last:ml-0 hover:text-n-slate-12"
   >
     <a
+      role="tab"
+      tabindex="0"
+      :aria-selected="active"
       class="flex items-center flex-row select-none cursor-pointer relative after:absolute after:bottom-px after:left-0 after:right-0 after:h-[2px] after:rounded-full after:transition-all after:duration-200 text-button"
       :class="[
         active
@@ -55,6 +59,8 @@ const onTabClick = event => {
         isCompact ? 'py-2.5' : '!text-base py-3',
       ]"
       @click="onTabClick"
+      @keydown.enter.prevent="onTabClick"
+      @keydown.space.prevent="onTabClick"
     >
       {{ name }}
       <div
