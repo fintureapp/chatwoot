@@ -61,7 +61,7 @@ const deltaText = computed(() => {
 <template>
   <button
     type="button"
-    class="flex flex-col h-full gap-2 p-4 text-left rounded-xl bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak min-h-[120px] transition-colors group"
+    class="flex flex-col h-full min-w-0 gap-2 p-4 text-left rounded-xl bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak min-h-[120px] transition-colors group [container-type:inline-size]"
     :class="
       isUnavailable
         ? 'cursor-default'
@@ -90,7 +90,7 @@ const deltaText = computed(() => {
     </template>
     <template v-else>
       <span
-        class="text-[32px] font-semibold leading-none tracking-tight tabular-nums"
+        class="max-w-full font-heading text-[clamp(1.25rem,11cqi,2rem)] font-semibold leading-none tracking-tight tabular-nums"
         :class="{
           'text-n-slate-12': highlight === 'default',
           'text-n-ruby-11': highlight === 'crit',

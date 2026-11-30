@@ -8,8 +8,12 @@ h3,
 h4,
 h5,
 h6 {
-  // Títulos em IBM Plex Sans (manual de marca Finture)
-  @apply font-heading font-medium text-n-slate-12;
+  // Títulos em IBM Plex Sans (manual de marca Finture). O !important vem do
+  // overlay finture-theme.css, que forçava Plex nos h1–h6 em produção: os
+  // papéis do upstream (.text-heading-*) usam font-inter, que no fork é
+  // Space Grotesk.
+  @apply font-medium text-n-slate-12;
+  @apply font-heading #{!important};
 }
 
 p {

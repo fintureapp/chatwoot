@@ -17,14 +17,14 @@ defineProps({
 
 <template>
   <div
-    class="flex flex-col gap-2 p-4 rounded-xl bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak min-h-[104px]"
+    class="flex flex-col min-w-0 gap-2 p-4 rounded-xl bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak min-h-[104px] [container-type:inline-size]"
   >
     <div class="flex items-center gap-1.5 text-n-slate-11">
       <Icon v-if="icon" :icon="icon" class="size-4" />
       <span class="text-xs">{{ label }}</span>
     </div>
     <span
-      class="text-[28px] font-semibold leading-none tracking-tight tabular-nums"
+      class="max-w-full font-heading text-[clamp(1.125rem,10cqi,1.75rem)] font-semibold leading-none tracking-tight tabular-nums"
       :class="{
         'text-n-slate-12': emphasis === 'default',
         'text-n-ruby-11': emphasis === 'crit',
