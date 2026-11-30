@@ -100,8 +100,10 @@ const computedJustify = computed(() => {
 const STYLE_CONFIG = {
   colors: {
     blue: {
+      // Primário Finture (Q1): carvão com texto branco; laranja só em
+      // seleção, foco e marca. Tokens --button-primary-* (claro e escuro).
       solid:
-        'bg-n-brand text-n-brand-contrast hover:enabled:brightness-110 focus-visible:brightness-110 outline-transparent',
+        'bg-n-button-primary text-n-button-primary-fg hover:enabled:bg-n-button-primary-hover focus-visible:bg-n-button-primary-hover active:enabled:bg-n-button-primary-active outline-transparent',
       faded:
         'bg-n-brand/10 text-n-blue-11 hover:enabled:bg-n-brand/20 focus-visible:bg-n-brand/20 outline-transparent',
       outline: 'text-n-blue-11 outline-n-brand',

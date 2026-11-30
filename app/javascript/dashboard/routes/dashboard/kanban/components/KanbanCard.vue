@@ -209,7 +209,7 @@ const onMenuAction = ({ action }) => {
     <div class="flex items-center min-w-0">
       <span
         v-if="assignee"
-        class="inline-flex items-center gap-1.5 max-w-full px-2 py-1 text-xs font-semibold rounded-full bg-n-blue-3 text-n-blue-11 outline outline-1 -outline-offset-1 outline-n-blue-6"
+        class="inline-flex items-center gap-1.5 max-w-full px-2 py-1 text-xs font-semibold rounded-full bg-n-alpha-2 text-n-slate-12 outline outline-1 -outline-offset-1 outline-n-container"
         :title="$t('KANBAN.CARD.ASSIGNEE')"
       >
         <Avatar
@@ -222,7 +222,7 @@ const onMenuAction = ({ action }) => {
       </span>
       <span
         v-else-if="isAiAttending"
-        class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-semibold rounded-full bg-n-brand/10 text-n-blue-11"
+        class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-semibold rounded-full bg-n-alpha-2 text-n-slate-12"
       >
         <Icon icon="i-lucide-bot" class="size-3.5 shrink-0" />
         {{ $t('CONVERSATION.ATTENDANCE.AI_ATTENDING') }}

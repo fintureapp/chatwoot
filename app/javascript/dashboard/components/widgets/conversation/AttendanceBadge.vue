@@ -23,11 +23,12 @@ const tooltip = computed(() =>
   <span
     v-if="isVisible"
     v-tooltip="tooltip"
+    role="img"
     :aria-label="tooltip"
     class="inline-block flex-shrink-0 size-3.5 align-[-2px]"
     :class="
       isAi
-        ? 'i-lucide-bot text-n-blue-11'
+        ? 'i-lucide-bot text-n-slate-12'
         : 'i-lucide-user-round text-n-slate-11'
     "
   />

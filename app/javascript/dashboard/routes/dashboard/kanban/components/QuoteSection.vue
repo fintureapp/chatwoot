@@ -11,6 +11,7 @@ import {
 
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import Button from 'dashboard/components-next/button/Button.vue';
 
 const props = defineProps({
   conversationId: {
@@ -257,13 +258,12 @@ watch(
       </div>
 
       <div class="flex items-center gap-2">
-        <button
-          class="px-3 h-8 text-sm rounded-lg bg-n-brand text-n-brand-contrast disabled:opacity-50"
+        <Button
+          sm
+          :label="$t('KANBAN.DRAWER.SAVE')"
           :disabled="uiFlags.isSaving"
           @click="save"
-        >
-          {{ $t('KANBAN.DRAWER.SAVE') }}
-        </button>
+        />
         <button
           class="px-3 h-8 text-sm rounded-lg text-n-slate-11 hover:bg-n-alpha-2"
           @click="editing = false"

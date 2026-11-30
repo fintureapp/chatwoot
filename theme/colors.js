@@ -229,6 +229,13 @@ export const colors = {
     // Valores em app/javascript/dashboard/assets/scss/_next-colors.scss.
     brand: 'rgb(var(--brand) / <alpha-value>)',
     'brand-contrast': 'rgb(var(--brand-contrast) / <alpha-value>)',
+    // Botão primário (carvão no claro). Valores em _next-colors.scss.
+    'button-primary': {
+      DEFAULT: 'rgb(var(--button-primary-bg) / <alpha-value>)',
+      hover: 'rgb(var(--button-primary-hover) / <alpha-value>)',
+      active: 'rgb(var(--button-primary-active) / <alpha-value>)',
+      fg: 'rgb(var(--button-primary-fg) / <alpha-value>)',
+    },
     portal: 'var(--dynamic-portal-color)',
     'portal-soft': 'var(--dynamic-portal-color-soft)',
     'portal-faint': 'var(--dynamic-portal-color-faint)',

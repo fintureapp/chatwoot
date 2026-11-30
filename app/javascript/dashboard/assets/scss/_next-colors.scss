@@ -15,6 +15,13 @@
     // Laranja escurecido para texto (5.2:1 no branco, 4.6:1 no off-white)
     --brand-text: var(--blue-11);
 
+    // Botão primário (decisão Q1): carvão da White-Label, texto branco
+    // (17,4:1). O laranja fica para seleção, foco, marca e indicadores.
+    --button-primary-bg: 27 26 26;
+    --button-primary-hover: 41 41 41;
+    --button-primary-active: 20 20 20;
+    --button-primary-fg: 255 255 255;
+
     // slate: neutros quentes ancorados no Preto Finture
     --slate-1: 253 253 252;
     --slate-2: 250 249 247;
@@ -183,6 +190,13 @@
   .dark {
     // Repetido aqui porque o .dark fica no <body> e o var() resolve onde é declarado
     --brand-text: var(--blue-11);
+
+    // Botão primário no escuro: mantém o laranja com texto carvão até a
+    // variante escura própria (C4).
+    --button-primary-bg: 234 98 45;
+    --button-primary-hover: 240 120 74;
+    --button-primary-active: 212 85 31;
+    --button-primary-fg: 27 26 26;
 
     // slate: neutros quentes ancorados no Preto Finture
     --slate-1: 18 17 17;

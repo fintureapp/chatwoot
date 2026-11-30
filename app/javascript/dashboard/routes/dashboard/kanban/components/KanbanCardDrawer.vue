@@ -21,6 +21,7 @@ import {
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import Button from 'dashboard/components-next/button/Button.vue';
 import QuoteSection from './QuoteSection.vue';
 import FollowUpsSection from './FollowUpsSection.vue';
 
@@ -424,13 +425,12 @@ watch(
                 class="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
               />
               <div class="flex items-center gap-2">
-                <button
-                  class="px-3 h-8 text-sm rounded-lg bg-n-brand text-n-brand-contrast disabled:opacity-50"
+                <Button
+                  sm
+                  :label="$t('KANBAN.DRAWER.SAVE')"
                   :disabled="isSavingNextAction"
                   @click="saveNextAction"
-                >
-                  {{ $t('KANBAN.DRAWER.SAVE') }}
-                </button>
+                />
                 <button
                   class="px-3 h-8 text-sm rounded-lg text-n-slate-11 hover:bg-n-alpha-2"
                   @click="nextActionEditing = false"
@@ -464,13 +464,13 @@ watch(
                 :placeholder="$t('KANBAN.DRAWER.NOTE_PLACEHOLDER')"
                 class="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
               />
-              <button
-                class="self-start px-3 h-8 text-sm rounded-lg bg-n-brand text-n-brand-contrast disabled:opacity-50"
+              <Button
+                sm
+                class="self-start"
+                :label="$t('KANBAN.DRAWER.ADD_NOTE')"
                 :disabled="!noteDraft.trim() || notesUiFlags.isCreating"
                 @click="submitNote"
-              >
-                {{ $t('KANBAN.DRAWER.ADD_NOTE') }}
-              </button>
+              />
             </div>
 
             <div
