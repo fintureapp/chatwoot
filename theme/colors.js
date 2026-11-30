@@ -269,6 +269,8 @@ export const colors = {
     weak: 'rgb(var(--border-weak) / <alpha-value>)',
     container: 'rgba(var(--border-container))',
     strong: 'rgb(var(--border-strong) / <alpha-value>)',
+    // Borda de controle (input, select, textarea), ≥3:1. Ver _next-colors.scss.
+    control: 'rgb(var(--border-control) / <alpha-value>)',
     'blue-strong': 'rgb(var(--border-blue-strong) / <alpha-value>)',
     'blue-border': 'rgba(var(--border-blue))',
     // Text colors
