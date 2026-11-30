@@ -123,7 +123,7 @@ const addStage = async () => {
 };
 
 const inputClass =
-  'flex-1 h-8 px-2 text-sm border rounded-lg bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand';
+  'flex-1 h-8 px-2 text-sm rounded-lg bg-n-background text-n-slate-12';
 </script>
 
 <template>

@@ -73,6 +73,7 @@ const currentInputType = computed(() => {
     </template>
     <input
       v-bind="$attrs"
+      :id="$attrs.id || name"
       v-model="model"
       :name="name"
       :type="currentInputType"
@@ -80,7 +81,7 @@ const currentInputType = computed(() => {
       :class="{
         'error outline-n-ruby-8 dark:outline-n-ruby-8 hover:outline-n-ruby-9 dark:hover:outline-n-ruby-9 disabled:outline-n-ruby-8 dark:disabled:outline-n-ruby-8':
           hasError,
-        'outline-n-weak dark:outline-n-weak hover:outline-n-slate-6 dark:hover:outline-n-slate-6 focus:outline-n-brand dark:focus:outline-n-brand':
+        'outline-n-control dark:outline-n-control hover:outline-n-slate-11 dark:hover:outline-n-slate-11':
           !hasError,
         'px-3 py-3': spacing === 'base',
         'px-3 py-2 mb-0': spacing === 'compact',

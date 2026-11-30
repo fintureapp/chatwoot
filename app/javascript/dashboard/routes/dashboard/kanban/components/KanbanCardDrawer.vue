@@ -399,21 +399,22 @@ watch(
           <section class="flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <h3
+                id="kanban-drawer-next-action-title"
                 class="text-xs font-semibold tracking-wide uppercase text-n-slate-10"
               >
                 {{ $t('KANBAN.DRAWER.SECTIONS.NEXT_ACTION') }}
               </h3>
-              <button
+              <Button
                 v-if="!nextActionEditing"
-                class="text-xs text-n-brand hover:underline"
-                @click="startEditNextAction"
-              >
-                {{
+                link
+                xs
+                :label="
                   nextAction
                     ? $t('KANBAN.DRAWER.EDIT')
                     : $t('KANBAN.DRAWER.ADD')
-                }}
-              </button>
+                "
+                @click="startEditNextAction"
+              />
             </div>
             <template v-if="nextActionEditing">
               <textarea
@@ -422,7 +423,8 @@ watch(
                 rows="2"
                 :maxlength="1000"
                 :placeholder="$t('KANBAN.DRAWER.NEXT_ACTION_PLACEHOLDER')"
-                class="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
+                aria-labelledby="kanban-drawer-next-action-title"
+                class="w-full px-3 py-2 text-sm rounded-lg resize-none bg-n-background text-n-slate-12"
               />
               <div class="flex items-center gap-2">
                 <Button
@@ -431,12 +433,13 @@ watch(
                   :disabled="isSavingNextAction"
                   @click="saveNextAction"
                 />
-                <button
-                  class="px-3 h-8 text-sm rounded-lg text-n-slate-11 hover:bg-n-alpha-2"
+                <Button
+                  sm
+                  ghost
+                  slate
+                  :label="$t('KANBAN.DRAWER.CANCEL')"
                   @click="nextActionEditing = false"
-                >
-                  {{ $t('KANBAN.DRAWER.CANCEL') }}
-                </button>
+                />
               </div>
             </template>
             <p
@@ -451,6 +454,7 @@ watch(
           <!-- Notas -->
           <section class="flex flex-col gap-2">
             <h3
+              id="kanban-drawer-notes-title"
               class="text-xs font-semibold tracking-wide uppercase text-n-slate-10"
             >
               {{ $t('KANBAN.DRAWER.SECTIONS.NOTES') }}
@@ -462,7 +466,8 @@ watch(
                 rows="2"
                 :maxlength="1000"
                 :placeholder="$t('KANBAN.DRAWER.NOTE_PLACEHOLDER')"
-                class="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
+                aria-labelledby="kanban-drawer-notes-title"
+                class="w-full px-3 py-2 text-sm rounded-lg resize-none bg-n-background text-n-slate-12"
               />
               <Button
                 sm
@@ -594,38 +599,41 @@ watch(
                   }}
                 </span>
               </div>
-              <button
+              <Button
                 v-if="!confirmingDelete"
                 type="button"
-                class="h-8 px-3 text-sm font-medium transition-colors rounded-lg ltr:ml-auto rtl:mr-auto shrink-0 text-n-ruby-11 bg-n-ruby-3 hover:bg-n-ruby-4"
+                sm
+                faded
+                ruby
+                class="ltr:ml-auto rtl:mr-auto shrink-0"
+                :label="$t('KANBAN.DRAWER.DELETE')"
                 @click="confirmingDelete = true"
-              >
-                {{ $t('KANBAN.DRAWER.DELETE') }}
-              </button>
+              />
               <div
                 v-else
                 class="flex items-center gap-2 ltr:ml-auto rtl:mr-auto shrink-0"
               >
-                <button
+                <Button
                   type="button"
-                  class="h-8 px-3 text-sm transition-colors rounded-lg text-n-slate-11 hover:bg-n-alpha-2 disabled:opacity-50"
+                  sm
+                  ghost
+                  slate
+                  :label="$t('KANBAN.DRAWER.DELETE_CANCEL')"
                   :disabled="isDeleting"
                   @click="confirmingDelete = false"
-                >
-                  {{ $t('KANBAN.DRAWER.DELETE_CANCEL') }}
-                </button>
-                <button
+                />
+                <Button
                   type="button"
-                  class="h-8 px-3 text-sm font-medium text-white transition-colors rounded-lg bg-n-ruby-9 hover:bg-n-ruby-10 disabled:opacity-50"
-                  :disabled="isDeleting"
-                  @click="deleteCard"
-                >
-                  {{
+                  sm
+                  ruby
+                  :label="
                     isDeleting
                       ? $t('KANBAN.DRAWER.DELETING')
                       : $t('KANBAN.DRAWER.DELETE_CONFIRM')
-                  }}
-                </button>
+                  "
+                  :disabled="isDeleting"
+                  @click="deleteCard"
+                />
               </div>
             </div>
           </section>

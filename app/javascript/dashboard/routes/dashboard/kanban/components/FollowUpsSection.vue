@@ -105,19 +105,22 @@ watch(
 <template>
   <section class="flex flex-col gap-2">
     <div class="flex items-center justify-between">
-      <h3 class="text-xs font-semibold tracking-wide uppercase text-n-slate-10">
+      <h3
+        id="kanban-follow-ups-title"
+        class="text-xs font-semibold tracking-wide uppercase text-n-slate-10"
+      >
         {{ $t('KANBAN.FOLLOW_UPS.TITLE') }}
         <span v-if="pending.length" class="ml-1 text-n-slate-11">
           ({{ pending.length }})
         </span>
       </h3>
-      <button
+      <Button
         v-if="!creating"
-        class="text-xs text-n-brand hover:underline"
+        link
+        xs
+        :label="$t('KANBAN.DRAWER.ADD')"
         @click="creating = true"
-      >
-        {{ $t('KANBAN.DRAWER.ADD') }}
-      </button>
+      />
     </div>
 
     <!-- Novo follow-up -->
@@ -127,12 +130,14 @@ watch(
         type="text"
         :maxlength="200"
         :placeholder="$t('KANBAN.FOLLOW_UPS.TITLE_PLACEHOLDER')"
-        class="h-8 px-2 text-sm border rounded-lg bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
+        :aria-label="$t('KANBAN.FOLLOW_UPS.TITLE_PLACEHOLDER')"
+        class="h-8 px-2 text-sm rounded-lg bg-n-background text-n-slate-12"
       />
       <input
         v-model="dueAtDraft"
         type="datetime-local"
-        class="h-8 px-2 text-sm border rounded-lg bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
+        aria-labelledby="kanban-follow-ups-title"
+        class="h-8 px-2 text-sm rounded-lg bg-n-background text-n-slate-12"
       />
       <div class="flex items-center gap-2">
         <Button
@@ -141,12 +146,13 @@ watch(
           :disabled="!titleDraft.trim() || !dueAtDraft || uiFlags.isSaving"
           @click="create"
         />
-        <button
-          class="px-3 h-8 text-sm rounded-lg text-n-slate-11 hover:bg-n-alpha-2"
+        <Button
+          sm
+          ghost
+          slate
+          :label="$t('KANBAN.DRAWER.CANCEL')"
           @click="resetForm"
-        >
-          {{ $t('KANBAN.DRAWER.CANCEL') }}
-        </button>
+        />
       </div>
     </div>
 

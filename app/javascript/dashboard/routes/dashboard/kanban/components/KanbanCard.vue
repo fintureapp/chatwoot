@@ -278,7 +278,7 @@ const onMenuAction = ({ action }) => {
       />
       <div class="flex flex-col min-w-0 gap-0.5">
         <span
-          class="text-[10px] font-semibold tracking-wide uppercase text-n-amber-11"
+          class="text-xs font-semibold tracking-wide uppercase text-n-amber-11"
         >
           {{ $t('KANBAN.CARD.NEXT_ACTION') }}
         </span>

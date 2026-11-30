@@ -61,7 +61,7 @@ defineExpose({ open });
           :placeholder="
             t('CONVERSATION.ATTENDANCE.RETURN_DIALOG.REASON_PLACEHOLDER')
           "
-          class="w-full h-10 px-3 text-sm border rounded-lg bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand !mb-0"
+          class="w-full h-10 px-3 text-sm rounded-lg bg-n-background text-n-slate-12 !mb-0"
         />
       </label>
       <label class="flex flex-col gap-1">
@@ -74,7 +74,7 @@ defineExpose({ open });
           :placeholder="
             t('CONVERSATION.ATTENDANCE.RETURN_DIALOG.PENDING_PLACEHOLDER')
           "
-          class="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand !mb-0"
+          class="w-full px-3 py-2 text-sm rounded-lg resize-none bg-n-background text-n-slate-12 !mb-0"
         />
       </label>
     </div>

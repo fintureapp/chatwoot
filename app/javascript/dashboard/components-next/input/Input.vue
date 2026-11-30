@@ -130,6 +130,9 @@ onMounted(() => {
       ]"
       :type="type"
       :placeholder="placeholder"
+      :aria-label="
+        $attrs['aria-label'] || (label ? undefined : placeholder || undefined)
+      "
       :disabled="disabled"
       :min="['date', 'datetime-local', 'time'].includes(type) ? min : undefined"
       :max="

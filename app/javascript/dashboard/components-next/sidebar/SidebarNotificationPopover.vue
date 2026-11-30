@@ -271,7 +271,7 @@ defineExpose({ reload, items });
         <span class="i-lucide-bell size-4 text-n-slate-11" />
         <span
           v-if="unreadCount"
-          class="min-h-2 min-w-2 p-0.5 px-1 bg-n-ruby-9 rounded-lg absolute -top-1 -right-1.5 grid place-items-center text-[9px] leading-none text-n-ruby-3"
+          class="min-h-2 min-w-2 p-0.5 px-1 bg-n-ruby-9 rounded-lg absolute -top-1 -right-1.5 grid place-items-center text-xs leading-none text-n-ruby-3"
         >
           {{ unreadCount }}
         </span>
@@ -311,7 +311,7 @@ defineExpose({ reload, items });
         <div class="flex-1 min-h-0 overflow-y-auto">
           <section>
             <h4
-              class="px-4 pt-3 pb-1 mb-0 text-[11px] font-semibold tracking-wide uppercase text-n-ruby-11 bg-n-ruby-2/60"
+              class="px-4 pt-3 pb-1 mb-0 text-xs font-semibold tracking-wide uppercase text-n-ruby-11 bg-n-ruby-2/60"
             >
               {{ t('INBOX.POPOVER.UNREAD') }}
             </h4>
@@ -369,7 +369,7 @@ defineExpose({ reload, items });
 
           <section>
             <h4
-              class="px-4 pt-3 pb-1 mb-0 text-[11px] font-semibold tracking-wide uppercase text-n-slate-11 bg-n-alpha-1"
+              class="px-4 pt-3 pb-1 mb-0 text-xs font-semibold tracking-wide uppercase text-n-slate-11 bg-n-alpha-1"
             >
               {{ t('INBOX.POPOVER.HISTORY') }}
             </h4>

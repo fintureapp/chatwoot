@@ -192,7 +192,7 @@ export default {
             :label="$t('GENERAL_SETTINGS.FORM.LANGUAGE.LABEL')"
             :error-message="$t('GENERAL_SETTINGS.FORM.LANGUAGE.ERROR')"
           >
-            <select v-model="locale" class="!mb-0 text-sm">
+            <select id="site-language" v-model="locale" class="!mb-0 text-sm">
               <option
                 v-for="lang in languagesSortedByCode"
                 :key="lang.iso_639_1_code"

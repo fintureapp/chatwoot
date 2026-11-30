@@ -219,7 +219,7 @@ const openContact = group => {
           v-model="query"
           type="search"
           :placeholder="t('KANBAN.HISTORY.SEARCH_PLACEHOLDER')"
-          class="reset-base h-8 text-sm border rounded-lg w-72 ltr:pl-8 rtl:pr-8 ltr:pr-2.5 rtl:pl-2.5 bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
+          class="reset-base h-8 text-sm border rounded-lg w-72 ltr:pl-8 rtl:pr-8 ltr:pr-2.5 rtl:pl-2.5 bg-n-background border-n-control text-n-slate-12"
         />
       </div>
 

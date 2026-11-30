@@ -193,8 +193,8 @@ const STYLE_CONFIG = {
     center: 'justify-center',
     end: 'justify-end',
   },
-  // Anel de foco visível para navegação por teclado em todas as variantes
-  base: 'inline-flex items-center min-w-0 gap-2 transition-all duration-100 ease-out border-0 rounded-lg outline-1 outline disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-n-blue-11',
+  // Foco: anel duplo global do DS (_base.scss, :focus-visible).
+  base: 'inline-flex items-center min-w-0 gap-2 transition-all duration-100 ease-out border-0 rounded-lg outline-1 outline disabled:opacity-50',
 };
 
 const variantClasses = computed(() => {
