@@ -827,6 +827,7 @@ const menuItems = computed(() => {
           <template #trigger="{ isOpen }">
             <Button
               icon="i-lucide-pen-line"
+              :aria-label="t('NEW_CONVERSATION.TITLE')"
               color="slate"
               size="sm"
               class="dark:hover:!bg-n-slate-9/30"

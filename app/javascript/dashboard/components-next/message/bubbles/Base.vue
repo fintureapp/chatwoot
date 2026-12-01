@@ -119,8 +119,9 @@ const replyToPreview = computed(() => {
       :class="[
         flexOrientationClass,
         variant === MESSAGE_VARIANTS.EMAIL ? 'px-3 pb-3' : '',
+        // Nota privada: hora a 80% (a 50% dava 2,6:1 no claro e 3,9:1 no escuro).
         variant === MESSAGE_VARIANTS.PRIVATE
-          ? 'text-n-amber-12/50'
+          ? 'text-n-amber-12/80'
           : 'text-n-slate-11',
       ]"
       class="mt-2"

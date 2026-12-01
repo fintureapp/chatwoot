@@ -234,7 +234,6 @@ const onMenuAction = ({ action, value }) => {
     "
     role="button"
     tabindex="0"
-    :aria-label="contactName"
     @click="open('detail')"
     @keydown.enter.self="open('detail')"
     @keydown.space.self.prevent="open('detail')"

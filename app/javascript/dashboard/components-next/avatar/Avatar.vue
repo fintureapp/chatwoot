@@ -65,10 +65,10 @@ const AVATAR_COLORS = {
     ['#1D2E62', '#9EB1FF'],
   ],
   light: [
-    ['#FBDCEF', '#C2298A'],
+    ['#FBDCEF', '#A8237A'], // texto escurecido: 5,21:1 (era 4,17)
     ['#FFE0BB', '#99543A'],
     ['#E8E8E8', '#60646C'],
-    ['#CCF3EA', '#008573'],
+    ['#CCF3EA', '#007563'], // texto escurecido: 4,72:1 (era 3,82)
     ['#EBEBFE', '#4747C2'],
     ['#E1E9FF', '#3A5BC7'],
   ],
@@ -228,7 +228,8 @@ watch(
 
     <!-- Avatar Container -->
     <span
-      role="img"
+      :role="name ? 'img' : undefined"
+      :aria-label="name || undefined"
       class="relative inline-flex items-center justify-center object-cover overflow-hidden font-medium outline outline-1 -outline-offset-1 outline-[rgb(0_0_0_/_0.03)] dark:outline-[rgb(255_255_255_/_0.04)]"
       :class="[
         borderRadiusClass,
@@ -244,7 +245,7 @@ watch(
       <img
         v-if="src && isImageValid"
         :src="src"
-        :alt="name"
+        alt=""
         @error="invalidateCurrentImage"
       />
 
