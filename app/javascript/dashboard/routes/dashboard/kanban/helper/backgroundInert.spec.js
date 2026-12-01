@@ -27,4 +27,18 @@ describe('setAppBackgroundInert', () => {
   it('não falha sem o #app', () => {
     expect(() => setAppBackgroundInert(true, null)).not.toThrow();
   });
+
+  it('usa a raiz do App.vue (#app dentro do #app de montagem)', () => {
+    document.body.innerHTML =
+      '<div id="app"><div id="app"><main></main><div data-app-notice></div></div></div>';
+    const [montagem, raiz] = document.querySelectorAll('[id="app"]');
+    setAppBackgroundInert(true);
+    expect(montagem.inert).toBeFalsy();
+    expect(raiz.inert).toBeFalsy();
+    expect(raiz.querySelector('main').inert).toBe(true);
+    expect(raiz.querySelector('[data-app-notice]').inert).toBeFalsy();
+    setAppBackgroundInert(false);
+    expect(raiz.querySelector('main').inert).toBe(false);
+    document.body.innerHTML = '';
+  });
 });
