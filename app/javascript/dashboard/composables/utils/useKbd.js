@@ -12,13 +12,15 @@ function isMacOS() {
 }
 
 export function useKbd(keys) {
+  const mac = isMacOS();
+  // Símbolos do macOS só no macOS; Windows/Linux mostram o nome da tecla.
   const keySymbols = {
-    $mod: isMacOS() ? '⌘' : 'Ctrl',
-    shift: '⇧',
-    alt: '⌥',
+    $mod: mac ? '⌘' : 'Ctrl',
+    shift: mac ? '⇧' : 'Shift',
+    alt: mac ? '⌥' : 'Alt',
     ctrl: 'Ctrl',
-    cmd: '⌘',
-    option: '⌥',
+    cmd: mac ? '⌘' : 'Ctrl',
+    option: mac ? '⌥' : 'Alt',
     enter: '↵',
     tab: '⇥',
     esc: '⎋',
