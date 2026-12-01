@@ -24,6 +24,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import QuoteSection from './QuoteSection.vue';
 import FollowUpsSection from './FollowUpsSection.vue';
+import { setAppBackgroundInert } from 'dashboard/routes/dashboard/kanban/helper/backgroundInert';
 
 const props = defineProps({
   open: {
@@ -87,11 +88,11 @@ const record = computed(() =>
 const moveTarget = ref('');
 const moveOptions = computed(() => {
   if (!record.value) return [];
-  const atual = resolveStage(
+  const currentStage = resolveStage(
     record.value,
     props.stages.map(stage => stage.slug)
   );
-  return props.stages.filter(stage => stage.slug !== atual);
+  return props.stages.filter(stage => stage.slug !== currentStage);
 });
 const onMoveSelect = () => {
   if (!moveTarget.value || !record.value) return;
@@ -318,32 +319,28 @@ onKeyStroke('Escape', () => {
 // foco entra no drawer e volta para quem o abriu (o card) ao fechar.
 const closeButtonRef = ref(null);
 let focusBeforeOpen = null;
-const setBackgroundInert = value => {
-  const appRoot = document.getElementById('app');
-  if (appRoot) appRoot.inert = value;
-};
 watch(
   () => props.open,
   async (open, wasOpen) => {
     if (open) {
       focusBeforeOpen = document.activeElement;
-      setBackgroundInert(true);
+      setAppBackgroundInert(true);
       await nextTick();
       if (!props.intent) closeButtonRef.value?.focus();
       return;
     }
     if (!wasOpen) return;
-    setBackgroundInert(false);
+    setAppBackgroundInert(false);
     // O card pode ter mudado de coluna (re-render): procura pelo id.
-    const alvo = focusBeforeOpen?.isConnected
+    const returnTarget = focusBeforeOpen?.isConnected
       ? focusBeforeOpen
       : document.querySelector(`[data-kanban-card="${props.conversationId}"]`);
-    alvo?.focus?.();
+    returnTarget?.focus?.();
     focusBeforeOpen = null;
   },
   { immediate: true }
 );
-onBeforeUnmount(() => setBackgroundInert(false));
+onBeforeUnmount(() => setAppBackgroundInert(false));
 
 // Ao abrir: busca notas e aplica o "intent" (foco em nota / edição de próxima ação).
 watch(
