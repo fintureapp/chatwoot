@@ -318,6 +318,7 @@ onKeyStroke('Escape', () => {
 // Diálogo modal (C-11): o fundo fica inerte enquanto o drawer está aberto, o
 // foco entra no drawer e volta para quem o abriu (o card) ao fechar.
 const closeButtonRef = ref(null);
+const FIELD_INTENTS = ['note', 'next-action'];
 let focusBeforeOpen = null;
 watch(
   () => props.open,
@@ -326,7 +327,11 @@ watch(
       focusBeforeOpen = document.activeElement;
       setAppBackgroundInert(true);
       await nextTick();
-      if (!props.intent) closeButtonRef.value?.focus();
+      // "note" e "next-action" levam o foco ao próprio campo (watcher abaixo);
+      // os demais (o board sempre manda "detail"), ao botão de fechar.
+      if (!FIELD_INTENTS.includes(props.intent)) {
+        closeButtonRef.value?.focus();
+      }
       return;
     }
     if (!wasOpen) return;
