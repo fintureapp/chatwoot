@@ -212,6 +212,7 @@
       }
     },
     "FOOTER": {
+      "CONTENT_TEMPLATES": "Content templates",
       "MESSAGE_SIGN_TOOLTIP": "Message signature",
       "ENABLE_SIGN_TOOLTIP": "Enable signature",
       "DISABLE_SIGN_TOOLTIP": "Disable signature",

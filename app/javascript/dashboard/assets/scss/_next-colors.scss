@@ -15,6 +15,13 @@
     // Laranja escurecido para texto (5.2:1 no branco, 4.6:1 no off-white)
     --brand-text: var(--blue-11);
 
+    // Botão primário (decisão Q1): carvão da White-Label, texto branco
+    // (17,4:1). O laranja fica para seleção, foco, marca e indicadores.
+    --button-primary-bg: 27 26 26;
+    --button-primary-hover: 41 41 41;
+    --button-primary-active: 20 20 20;
+    --button-primary-fg: 255 255 255;
+
     // slate: neutros quentes ancorados no Preto Finture
     --slate-1: 253 253 252;
     --slate-2: 250 249 247;
@@ -25,7 +32,9 @@
     --slate-7: 208 204 198;
     --slate-8: 189 184 177;
     --slate-9: 143 139 133;
-    --slate-10: 131 127 121;
+    // Texto informativo (tempo, rótulos, vazios): muted da White-Label
+    // (#6B6560, 5,74:1 no branco e 5,12:1 no off-white). Era 131 127 121 (3,98:1).
+    --slate-10: 107 101 96;
     --slate-11: 98 94 89;
     --slate-12: var(--finture-ink);
 
@@ -53,8 +62,10 @@
     --blue-7: 243 169 138;
     --blue-8: 236 141 103;
     --blue-9: var(--finture-orange);
-    --blue-10: 221 86 33;
-    --blue-11: 191 67 18;
+    // 10 e 11 consolidam os tons que o overlay finture-theme.css aplicava em
+    // produção (#D4551F hover; #B8481A texto, 5,28:1 no branco e 4,71:1 no off-white).
+    --blue-10: 212 85 31;
+    --blue-11: 184 72 26;
     --blue-12: 89 36 16;
 
     --ruby-1: 255 252 253;
@@ -65,9 +76,10 @@
     --ruby-6: 248 191 200;
     --ruby-7: 239 172 184;
     --ruby-8: 229 146 163;
-    --ruby-9: 229 70 102;
-    --ruby-10: 220 59 93;
-    --ruby-11: 202 36 77;
+    // Estados da White-Label (decisão Q2): destrutivo #C81E1E (branco 5,74:1).
+    --ruby-9: 200 30 30;
+    --ruby-10: 176 26 26;
+    --ruby-11: 200 30 30;
     --ruby-12: 100 23 43;
 
     --amber-1: 254 253 251;
@@ -78,9 +90,10 @@
     --amber-6: 243 214 115;
     --amber-7: 233 193 98;
     --amber-8: 226 163 54;
-    --amber-9: 255 197 61;
-    --amber-10: 255 186 24;
-    --amber-11: 150 105 0;
+    // Alerta da White-Label #A85408 (branco 5,33:1; 4,91:1 sobre amber-3).
+    --amber-9: 168 84 8;
+    --amber-10: 145 72 6;
+    --amber-11: 168 84 8;
     --amber-12: 79 52 34;
 
     --teal-1: 250 254 253;
@@ -91,9 +104,10 @@
     --teal-6: 161 222 210;
     --teal-7: 131 205 193;
     --teal-8: 83 185 171;
-    --teal-9: 18 165 148;
-    --teal-10: 13 155 138;
-    --teal-11: 0 133 115;
+    // Sucesso da White-Label #297A4C (branco 5,27:1; antes 3,07:1).
+    --teal-9: 41 122 76;
+    --teal-10: 33 102 63;
+    --teal-11: 41 122 76;
     --teal-12: 13 61 56;
 
     --gray-1: 252 252 252;
@@ -132,7 +146,12 @@
     --text-amber: 37 24 1;
     --border-container: 234 228 219;
     --border-strong: 224 218 209;
-    --border-weak: 233 227 218;
+    // Divisória da White-Label (#E6DECF).
+    --border-weak: 230 222 207;
+    // Borda de controle (input, select, textarea): #857D70 da White-Label,
+    // 4,07:1 no branco e 3,63:1 no off-white (WCAG 1.4.11). As divisórias
+    // continuam em --border-weak/--border-strong.
+    --border-control: 133 125 112;
     --border-blue-strong: 107 45 20;
     --solid-1: 255 255 255;
     --solid-2: 255 255 255;
@@ -172,6 +191,13 @@
     // Repetido aqui porque o .dark fica no <body> e o var() resolve onde é declarado
     --brand-text: var(--blue-11);
 
+    // Botão primário no escuro (Q14): o carvão sumiria sobre o fundo escuro,
+    // então inverte para creme com texto carvão (15,5:1; 15,5:1 contra o fundo).
+    --button-primary-bg: 248 241 231;
+    --button-primary-hover: 255 255 255;
+    --button-primary-active: 230 222 207;
+    --button-primary-fg: 27 26 26;
+
     // slate: neutros quentes ancorados no Preto Finture
     --slate-1: 18 17 17;
     --slate-2: 25 24 23;
@@ -182,7 +208,8 @@
     --slate-7: 72 69 66;
     --slate-8: 96 92 88;
     --slate-9: 110 106 101;
-    --slate-10: 124 120 114;
+    // Texto informativo no escuro: 4,71:1 sobre slate-4 e 5,37:1 no card (era 3,78:1).
+    --slate-10: 150 145 138;
     --slate-11: 182 177 170;
     --slate-12: var(--finture-offwhite);
 
@@ -209,8 +236,9 @@
     --blue-7: 128 66 40;
     --blue-8: 168 83 50;
     --blue-9: var(--finture-orange);
-    --blue-10: 242 116 66;
-    --blue-11: 255 156 118;
+    // 10 e 11 consolidam os tons do overlay em produção (texto 8,76:1 no card).
+    --blue-10: 240 120 74;
+    --blue-11: 245 170 130;
     --blue-12: 255 218 202;
 
     --ruby-1: 25 17 19;
@@ -288,6 +316,8 @@
     --text-amber: 255 247 234;
     --border-strong: 48 46 43;
     --border-weak: 36 34 32;
+    // Borda de controle no escuro: ≥4:1 sobre o fundo dos campos.
+    --border-control: 124 120 114;
     --border-blue-strong: 255 209 188;
     --solid-1: 25 24 23;
     --solid-2: 32 30 29;

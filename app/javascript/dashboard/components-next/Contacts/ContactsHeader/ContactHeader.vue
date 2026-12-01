@@ -36,9 +36,9 @@ const emit = defineEmits([
     <div
       class="flex items-start sm:items-center justify-between w-full py-6 gap-2 mx-auto max-w-5xl"
     >
-      <span class="text-xl font-medium truncate text-n-slate-12">
+      <h1 class="mb-0 truncate text-heading-1 text-n-slate-12">
         {{ headerTitle }}
-      </span>
+      </h1>
       <div class="flex items-center flex-col sm:flex-row flex-shrink-0 gap-4">
         <div v-if="showSearch" class="flex items-center gap-2 w-full">
           <Input
@@ -88,6 +88,11 @@ const emit = defineEmits([
                 !isActiveView
               "
               icon="i-lucide-save"
+              :aria-label="
+                $t(
+                  'CONTACTS_LAYOUT.HEADER.ACTIONS.FILTERS.CREATE_SEGMENT.CONFIRM'
+                )
+              "
               color="slate"
               size="sm"
               variant="ghost"
@@ -96,6 +101,11 @@ const emit = defineEmits([
             <Button
               v-if="isSegmentsView && !isLabelView && !isActiveView"
               icon="i-lucide-trash"
+              :aria-label="
+                $t(
+                  'CONTACTS_LAYOUT.HEADER.ACTIONS.FILTERS.DELETE_SEGMENT.LABEL'
+                )
+              "
               color="slate"
               size="sm"
               variant="ghost"

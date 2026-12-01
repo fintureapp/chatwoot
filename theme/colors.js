@@ -229,6 +229,13 @@ export const colors = {
     // Valores em app/javascript/dashboard/assets/scss/_next-colors.scss.
     brand: 'rgb(var(--brand) / <alpha-value>)',
     'brand-contrast': 'rgb(var(--brand-contrast) / <alpha-value>)',
+    // Botão primário (carvão no claro). Valores em _next-colors.scss.
+    'button-primary': {
+      DEFAULT: 'rgb(var(--button-primary-bg) / <alpha-value>)',
+      hover: 'rgb(var(--button-primary-hover) / <alpha-value>)',
+      active: 'rgb(var(--button-primary-active) / <alpha-value>)',
+      fg: 'rgb(var(--button-primary-fg) / <alpha-value>)',
+    },
     portal: 'var(--dynamic-portal-color)',
     'portal-soft': 'var(--dynamic-portal-color-soft)',
     'portal-faint': 'var(--dynamic-portal-color-faint)',
@@ -269,6 +276,8 @@ export const colors = {
     weak: 'rgb(var(--border-weak) / <alpha-value>)',
     container: 'rgba(var(--border-container))',
     strong: 'rgb(var(--border-strong) / <alpha-value>)',
+    // Borda de controle (input, select, textarea), ≥3:1. Ver _next-colors.scss.
+    control: 'rgb(var(--border-control) / <alpha-value>)',
     'blue-strong': 'rgb(var(--border-blue-strong) / <alpha-value>)',
     'blue-border': 'rgba(var(--border-blue))',
     // Text colors

@@ -2,7 +2,6 @@
 import { mapGetters } from 'vuex';
 import LoadingState from './components/widgets/LoadingState.vue';
 import NetworkNotification from './components/NetworkNotification.vue';
-import UpdateBanner from './components/app/UpdateBanner.vue';
 import StatusBanner from './components/app/StatusBanner.vue';
 import PaymentPendingBanner from './components/app/PaymentPendingBanner.vue';
 import PendingEmailVerificationBanner from './components/app/PendingEmailVerificationBanner.vue';
@@ -20,7 +19,11 @@ import {
 } from './helper/pushHelper';
 import ReconnectService from 'dashboard/helper/ReconnectService';
 import { useUISettings } from 'dashboard/composables/useUISettings';
-import { initUnreadFaviconBadge } from './helper/AudioAlerts/faviconHelper';
+import {
+  initUnreadFaviconBadge,
+  setBaseTitle,
+} from './helper/AudioAlerts/faviconHelper';
+import { sectionLabelKey, buildPageTitle } from './helper/pageTitle';
 
 export default {
   name: 'App',
@@ -28,7 +31,6 @@ export default {
   components: {
     LoadingState,
     NetworkNotification,
-    UpdateBanner,
     StatusBanner,
     PaymentPendingBanner,
     WootSnackbarBox,
@@ -52,8 +54,9 @@ export default {
   },
   data() {
     return {
-      latestChatwootVersion: null,
       reconnectService: null,
+      // INSTALLATION_NAME, que o vueapp.html.erb põe no <title>.
+      productName: document.title.trim(),
     };
   },
   computed: {
@@ -69,6 +72,14 @@ export default {
   },
 
   watch: {
+    // Título da aba com o nome da página (WCAG 2.4.2).
+    '$route.path': {
+      immediate: true,
+      handler(path) {
+        const key = sectionLabelKey(path);
+        setBaseTitle(buildPageTitle(key ? this.$t(key) : '', this.productName));
+      },
+    },
     currentAccountId: {
       immediate: true,
       handler() {
@@ -102,6 +113,12 @@ export default {
     setLocale(locale) {
       if (locale) {
         this.$root.$i18n.locale = locale;
+        // Idioma do documento para leitores de tela e hifenização (pt_BR → pt-BR).
+        document.documentElement.lang = locale.replace('_', '-');
+        const key = sectionLabelKey(this.$route?.path);
+        if (key) {
+          setBaseTitle(buildPageTitle(this.$t(key), this.productName));
+        }
       }
     },
     async initializeAccount() {
@@ -110,12 +127,10 @@ export default {
         accountId: this.currentAccountId,
       });
       const account = this.getAccount(this.currentAccountId);
-      const { locale, latest_chatwoot_version: latestChatwootVersion } =
-        account;
+      const { locale } = account;
       const { pubsub_token: pubsubToken } = this.currentUser || {};
       // If user locale is set, use it; otherwise use account locale
       this.setLocale(this.uiSettings?.locale || locale);
-      this.latestChatwootVersion = latestChatwootVersion;
       vueActionCable.init(this.store, pubsubToken);
       this.reconnectService = new ReconnectService(this.store, this.router);
       window.reconnectService = this.reconnectService;
@@ -143,7 +158,9 @@ export default {
     class="flex flex-col w-full h-screen min-h-0 bg-n-background"
     :dir="isRTL ? 'rtl' : 'ltr'"
   >
-    <UpdateBanner :latest-chatwoot-version="latestChatwootVersion" />
+    <!-- Finture: o aviso "nova versão do Chatwoot" (UpdateBanner) não é exibido.
+         É só informativo (só admins, versão do upstream) e expunha a marca
+         Chatwoot. Os banners operacionais e de segurança abaixo continuam. -->
     <StatusBanner />
     <template v-if="currentAccountId">
       <PendingEmailVerificationBanner v-if="hideOnOnboardingView" />

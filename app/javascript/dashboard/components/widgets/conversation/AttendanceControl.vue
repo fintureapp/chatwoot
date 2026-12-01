@@ -64,10 +64,7 @@ const openReturnDialog = () => returnDialogRef.value?.open();
   <div v-if="isEnabled" class="flex items-center gap-2">
     <span
       v-tooltip="statusTooltip"
-      class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-xs font-medium whitespace-nowrap"
-      :class="
-        isAi ? 'bg-n-brand/10 text-n-blue-11' : 'bg-n-alpha-2 text-n-slate-12'
-      "
+      class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-xs font-medium whitespace-nowrap bg-n-alpha-2 text-n-slate-12"
     >
       <span
         class="size-3.5"

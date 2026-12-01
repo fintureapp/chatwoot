@@ -11,6 +11,7 @@ const RENDER_SIZE = 64;
 const MAX_DISPLAY_COUNT = 99;
 
 let baseTitle = null;
+let badgeLabel = '';
 let baseIconPromise = null;
 let watcherRegistered = false;
 
@@ -99,6 +100,7 @@ export const setUnreadBadge = async count => {
   const safeCount = Number(count) || 0;
 
   if (safeCount <= 0) {
+    badgeLabel = '';
     document.title = baseTitle;
     restoreFavicon(links);
     return;
@@ -106,6 +108,7 @@ export const setUnreadBadge = async count => {
 
   const label =
     safeCount > MAX_DISPLAY_COUNT ? `${MAX_DISPLAY_COUNT}+` : String(safeCount);
+  badgeLabel = label;
   document.title = `(${label}) ${baseTitle}`;
 
   const baseHref = links[0].dataset.originalHref;
@@ -121,15 +124,19 @@ export const setUnreadBadge = async count => {
   }
 };
 
+// Troca o título-base (nome da página, ver helper/pageTitle.js) mantendo o
+// contador de não lidas, se houver.
+export const setBaseTitle = title => {
+  baseTitle = title;
+  document.title = badgeLabel ? `(${badgeLabel}) ${title}` : title;
+};
+
 const computeUnreadCount = store => {
   const mineChats = store.getters.getMineChats({
     assigneeType: 'me',
     status: 'open',
   });
-  return mineChats.reduce(
-    (total, chat) => total + (chat.unread_count || 0),
-    0
-  );
+  return mineChats.reduce((total, chat) => total + (chat.unread_count || 0), 0);
 };
 
 // Registers a reactive watcher that keeps the favicon badge and tab title in

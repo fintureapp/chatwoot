@@ -30,6 +30,8 @@
       "MARK_WON": "Marcar como ganho",
       "MARK_LOST": "Marcar como perdido",
       "MORE_ACTIONS": "Mais ações",
+      "MOVE_TO_STAGE": "Mover para etapa…",
+      "MOVE_BACK": "Voltar",
       "ASSIGNEE": "Responsável",
       "UNASSIGNED": "Sem responsável",
       "NEXT_ACTION": "Plano de ação",
@@ -206,6 +208,8 @@
       "ERROR": "Não foi possível exportar. Tente novamente."
     },
     "DRAWER": {
+      "MOVE_TO_STAGE": "Mover para etapa",
+      "MOVE_PLACEHOLDER": "Escolha a etapa",
       "CLOSE": "Fechar",
       "NOT_INFORMED": "Não informado",
       "EDIT": "Editar",

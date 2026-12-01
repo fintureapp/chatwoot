@@ -422,7 +422,7 @@ defineExpose({ open, close });
           class="flex flex-col min-w-0 gap-0.5"
         >
           <dt
-            class="flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase text-n-slate-10"
+            class="flex items-center gap-1 text-xs font-medium tracking-wide uppercase text-n-slate-10"
           >
             <Icon :icon="field.icon" class="size-3" />
             {{ field.label }}
@@ -510,7 +510,7 @@ defineExpose({ open, close });
               {{ agent.name }}
               <span
                 v-if="agent.count > 1"
-                class="px-1 rounded-full bg-n-blue-5 text-n-blue-12 text-[10px]"
+                class="px-1 rounded-full bg-n-blue-5 text-n-blue-12 text-xs"
               >
                 {{ agent.count }}
               </span>
@@ -519,11 +519,16 @@ defineExpose({ open, close });
         </section>
 
         <!-- Abas: Conversas / Anexos -->
-        <div class="flex items-center gap-1 border-b border-n-weak">
+        <div
+          class="flex items-center gap-1 border-b border-n-weak"
+          role="tablist"
+        >
           <button
             v-for="tab in tabs"
             :key="tab.key"
             type="button"
+            role="tab"
+            :aria-selected="activeTab === tab.key"
             class="inline-flex items-center gap-1.5 px-3 py-2 -mb-px text-sm border-b-2 transition-colors"
             :class="
               activeTab === tab.key

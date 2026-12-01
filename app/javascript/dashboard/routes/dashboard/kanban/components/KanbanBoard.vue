@@ -127,6 +127,23 @@ const persistStage = async (conversation, stage) => {
   }
 };
 
+// "Mover para etapa…" (menu do card e drawer): mesma persistência do arraste.
+// No arraste, o vuedraggable já moveu o card na lista; aqui só o atributo
+// muda e a assinatura das colunas não, então, depois de a página recalcular os
+// registros, reconstruímos as colunas para o card aparecer na etapa nova. Em
+// seguida, o foco vai para o card na coluna nova (quem usa teclado não se perde).
+const moveCard = async ({ conversation, stage }) => {
+  await persistStage(conversation, stage);
+  await nextTick();
+  rebuildColumns();
+  await nextTick();
+  const card = scrollerRef.value?.querySelector(
+    `[data-kanban-card="${conversation.id}"]`
+  );
+  card?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  card?.focus();
+};
+
 const handleChange = (stageValue, event) => {
   // Só reagimos ao card que ENTRA numa coluna (destino).
   if (!event.added) return;
@@ -175,7 +192,7 @@ const openDrawer = ({ conversation, intent }) => {
   <div class="flex flex-col min-h-0">
     <div
       ref="scrollerRef"
-      class="flex flex-1 gap-3 px-3 py-3 overflow-x-auto min-h-0"
+      class="flex flex-col flex-1 min-h-0 gap-3 px-3 pt-3 pb-24 overflow-y-auto md:flex-row md:pb-3 md:overflow-x-auto"
       @scroll.passive="onScroll"
     >
       <KanbanColumn
@@ -187,12 +204,14 @@ const openDrawer = ({ conversation, intent }) => {
         :kanban-type="kanbanType"
         :is-dragging="isDragging"
         :highlighted-id="highlightedId"
+        :stages="stages"
         @change="handleChange(column.stage.value, $event)"
         @drag-start="isDragging = true"
         @drag-end="isDragging = false"
         @open="openDrawer"
         @won="onWon"
         @lost="onLost"
+        @move="moveCard"
       />
     </div>
 
@@ -209,6 +228,8 @@ const openDrawer = ({ conversation, intent }) => {
       :inbox-names="inboxNames"
       :group-history="selectedGroupHistory"
       :group-count="selectedGroupCount"
+      :stages="stages"
+      @move="moveCard"
     />
   </div>
 </template>

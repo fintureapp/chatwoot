@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, nextTick, inject } from 'vue';
+import { ref, computed, watch, nextTick, inject, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { KANBAN_VIEW_STATE_KEY } from 'dashboard/routes/dashboard/kanban/composables/useKanbanViewState';
@@ -21,8 +21,10 @@ import {
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import Button from 'dashboard/components-next/button/Button.vue';
 import QuoteSection from './QuoteSection.vue';
 import FollowUpsSection from './FollowUpsSection.vue';
+import { setAppBackgroundInert } from 'dashboard/routes/dashboard/kanban/helper/backgroundInert';
 
 const props = defineProps({
   open: {
@@ -51,9 +53,14 @@ const props = defineProps({
     type: Number,
     default: 1,
   },
+  // Etapas da caixa ({ slug, name }): alternativa ao arraste (WCAG 2.5.7).
+  stages: {
+    type: Array,
+    default: () => [],
+  },
 });
 
-const emit = defineEmits(['update:open']);
+const emit = defineEmits(['update:open', 'move']);
 
 const store = useStore();
 const { t } = useI18n();
@@ -74,6 +81,24 @@ const confirmingDelete = ref(false);
 const record = computed(() =>
   props.conversationId ? getRecordById.value(props.conversationId) : null
 );
+
+// "Mover para etapa": usa as etapas da caixa (as mesmas colunas do board) e a
+// mesma persistência do arraste (KanbanBoard#moveCard). A lista exclui a etapa
+// atual; o campo volta ao placeholder depois de mover.
+const moveTarget = ref('');
+const moveOptions = computed(() => {
+  if (!record.value) return [];
+  const currentStage = resolveStage(
+    record.value,
+    props.stages.map(stage => stage.slug)
+  );
+  return props.stages.filter(stage => stage.slug !== currentStage);
+});
+const onMoveSelect = () => {
+  if (!moveTarget.value || !record.value) return;
+  emit('move', { conversation: record.value, stage: moveTarget.value });
+  moveTarget.value = '';
+};
 const notes = computed(() =>
   props.conversationId ? getNotes.value(props.conversationId) : []
 );
@@ -290,6 +315,38 @@ onKeyStroke('Escape', () => {
   if (props.open) close();
 });
 
+// Diálogo modal (C-11): o fundo fica inerte enquanto o drawer está aberto, o
+// foco entra no drawer e volta para quem o abriu (o card) ao fechar.
+const closeButtonRef = ref(null);
+const FIELD_INTENTS = ['note', 'next-action'];
+let focusBeforeOpen = null;
+watch(
+  () => props.open,
+  async (open, wasOpen) => {
+    if (open) {
+      focusBeforeOpen = document.activeElement;
+      setAppBackgroundInert(true);
+      await nextTick();
+      // "note" e "next-action" levam o foco ao próprio campo (watcher abaixo);
+      // os demais (o board sempre manda "detail"), ao botão de fechar.
+      if (!FIELD_INTENTS.includes(props.intent)) {
+        closeButtonRef.value?.focus();
+      }
+      return;
+    }
+    if (!wasOpen) return;
+    setAppBackgroundInert(false);
+    // O card pode ter mudado de coluna (re-render): procura pelo id.
+    const returnTarget = focusBeforeOpen?.isConnected
+      ? focusBeforeOpen
+      : document.querySelector(`[data-kanban-card="${props.conversationId}"]`);
+    returnTarget?.focus?.();
+    focusBeforeOpen = null;
+  },
+  { immediate: true }
+);
+onBeforeUnmount(() => setAppBackgroundInert(false));
+
 // Ao abrir: busca notas e aplica o "intent" (foco em nota / edição de próxima ação).
 watch(
   () => [props.open, props.conversationId],
@@ -322,6 +379,9 @@ watch(
     <Transition name="kanban-drawer-slide">
       <aside
         v-if="open"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="kanban-drawer-title"
         class="fixed inset-y-0 z-50 flex flex-col w-full max-w-md shadow-xl ltr:right-0 rtl:left-0 bg-n-solid-1 border-n-weak ltr:border-l rtl:border-r"
       >
         <!-- Header -->
@@ -335,14 +395,19 @@ watch(
             rounded-full
           />
           <div class="flex flex-col min-w-0">
-            <h2 class="text-base font-medium truncate text-n-slate-12">
+            <h2
+              id="kanban-drawer-title"
+              class="text-base font-medium truncate text-n-slate-12"
+            >
               {{ record?.meta?.sender?.name || NOT_INFORMED() }}
             </h2>
             <span class="text-xs text-n-slate-11">{{ currentStage }}</span>
           </div>
           <button
+            ref="closeButtonRef"
             class="flex items-center justify-center ml-auto rounded-md size-8 text-n-slate-11 hover:bg-n-alpha-2 hover:text-n-slate-12"
             :title="$t('KANBAN.DRAWER.CLOSE')"
+            :aria-label="$t('KANBAN.DRAWER.CLOSE')"
             @click="close"
           >
             <Icon icon="i-lucide-x" class="size-5" />
@@ -386,6 +451,34 @@ watch(
                 </dd>
               </div>
             </dl>
+            <div
+              v-if="stages.length > 1"
+              class="flex items-center gap-3 text-sm"
+            >
+              <label
+                for="kanban-drawer-move-stage"
+                class="w-32 m-0 text-sm font-normal leading-normal shrink-0 text-n-slate-11"
+              >
+                {{ $t('KANBAN.DRAWER.MOVE_TO_STAGE') }}
+              </label>
+              <select
+                id="kanban-drawer-move-stage"
+                v-model="moveTarget"
+                class="flex-1 min-w-0 !mb-0 !h-8 py-1 pl-3 pr-6 text-sm bg-[right_-1rem_center]"
+                @change="onMoveSelect"
+              >
+                <option value="" disabled>
+                  {{ $t('KANBAN.DRAWER.MOVE_PLACEHOLDER') }}
+                </option>
+                <option
+                  v-for="stage in moveOptions"
+                  :key="stage.slug"
+                  :value="stage.slug"
+                >
+                  {{ stage.name }}
+                </option>
+              </select>
+            </div>
           </section>
 
           <!-- Cotação estruturada (CRM Fase 1) -->
@@ -398,21 +491,22 @@ watch(
           <section class="flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <h3
+                id="kanban-drawer-next-action-title"
                 class="text-xs font-semibold tracking-wide uppercase text-n-slate-10"
               >
                 {{ $t('KANBAN.DRAWER.SECTIONS.NEXT_ACTION') }}
               </h3>
-              <button
+              <Button
                 v-if="!nextActionEditing"
-                class="text-xs text-n-brand hover:underline"
-                @click="startEditNextAction"
-              >
-                {{
+                link
+                xs
+                :label="
                   nextAction
                     ? $t('KANBAN.DRAWER.EDIT')
                     : $t('KANBAN.DRAWER.ADD')
-                }}
-              </button>
+                "
+                @click="startEditNextAction"
+              />
             </div>
             <template v-if="nextActionEditing">
               <textarea
@@ -421,22 +515,23 @@ watch(
                 rows="2"
                 :maxlength="1000"
                 :placeholder="$t('KANBAN.DRAWER.NEXT_ACTION_PLACEHOLDER')"
-                class="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
+                aria-labelledby="kanban-drawer-next-action-title"
+                class="w-full px-3 py-2 text-sm rounded-lg resize-none bg-n-background text-n-slate-12"
               />
               <div class="flex items-center gap-2">
-                <button
-                  class="px-3 h-8 text-sm rounded-lg bg-n-brand text-n-brand-contrast disabled:opacity-50"
+                <Button
+                  sm
+                  :label="$t('KANBAN.DRAWER.SAVE')"
                   :disabled="isSavingNextAction"
                   @click="saveNextAction"
-                >
-                  {{ $t('KANBAN.DRAWER.SAVE') }}
-                </button>
-                <button
-                  class="px-3 h-8 text-sm rounded-lg text-n-slate-11 hover:bg-n-alpha-2"
+                />
+                <Button
+                  sm
+                  ghost
+                  slate
+                  :label="$t('KANBAN.DRAWER.CANCEL')"
                   @click="nextActionEditing = false"
-                >
-                  {{ $t('KANBAN.DRAWER.CANCEL') }}
-                </button>
+                />
               </div>
             </template>
             <p
@@ -451,6 +546,7 @@ watch(
           <!-- Notas -->
           <section class="flex flex-col gap-2">
             <h3
+              id="kanban-drawer-notes-title"
               class="text-xs font-semibold tracking-wide uppercase text-n-slate-10"
             >
               {{ $t('KANBAN.DRAWER.SECTIONS.NOTES') }}
@@ -462,15 +558,16 @@ watch(
                 rows="2"
                 :maxlength="1000"
                 :placeholder="$t('KANBAN.DRAWER.NOTE_PLACEHOLDER')"
-                class="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
+                aria-labelledby="kanban-drawer-notes-title"
+                class="w-full px-3 py-2 text-sm rounded-lg resize-none bg-n-background text-n-slate-12"
               />
-              <button
-                class="self-start px-3 h-8 text-sm rounded-lg bg-n-brand text-n-brand-contrast disabled:opacity-50"
+              <Button
+                sm
+                class="self-start"
+                :label="$t('KANBAN.DRAWER.ADD_NOTE')"
                 :disabled="!noteDraft.trim() || notesUiFlags.isCreating"
                 @click="submitNote"
-              >
-                {{ $t('KANBAN.DRAWER.ADD_NOTE') }}
-              </button>
+              />
             </div>
 
             <div
@@ -594,38 +691,41 @@ watch(
                   }}
                 </span>
               </div>
-              <button
+              <Button
                 v-if="!confirmingDelete"
                 type="button"
-                class="h-8 px-3 text-sm font-medium transition-colors rounded-lg ltr:ml-auto rtl:mr-auto shrink-0 text-n-ruby-11 bg-n-ruby-3 hover:bg-n-ruby-4"
+                sm
+                faded
+                ruby
+                class="ltr:ml-auto rtl:mr-auto shrink-0"
+                :label="$t('KANBAN.DRAWER.DELETE')"
                 @click="confirmingDelete = true"
-              >
-                {{ $t('KANBAN.DRAWER.DELETE') }}
-              </button>
+              />
               <div
                 v-else
                 class="flex items-center gap-2 ltr:ml-auto rtl:mr-auto shrink-0"
               >
-                <button
+                <Button
                   type="button"
-                  class="h-8 px-3 text-sm transition-colors rounded-lg text-n-slate-11 hover:bg-n-alpha-2 disabled:opacity-50"
+                  sm
+                  ghost
+                  slate
+                  :label="$t('KANBAN.DRAWER.DELETE_CANCEL')"
                   :disabled="isDeleting"
                   @click="confirmingDelete = false"
-                >
-                  {{ $t('KANBAN.DRAWER.DELETE_CANCEL') }}
-                </button>
-                <button
+                />
+                <Button
                   type="button"
-                  class="h-8 px-3 text-sm font-medium text-white transition-colors rounded-lg bg-n-ruby-9 hover:bg-n-ruby-10 disabled:opacity-50"
-                  :disabled="isDeleting"
-                  @click="deleteCard"
-                >
-                  {{
+                  sm
+                  ruby
+                  :label="
                     isDeleting
                       ? $t('KANBAN.DRAWER.DELETING')
                       : $t('KANBAN.DRAWER.DELETE_CONFIRM')
-                  }}
-                </button>
+                  "
+                  :disabled="isDeleting"
+                  @click="deleteCard"
+                />
               </div>
             </div>
           </section>

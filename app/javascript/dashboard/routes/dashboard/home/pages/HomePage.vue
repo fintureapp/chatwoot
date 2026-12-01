@@ -212,7 +212,7 @@ const attendingWidth = row =>
 // ---- Opções dos filtros -----------------------------------------------------
 // O CSS global força width:100% e margin-bottom nos selects (ver SdrDashboard).
 const selectClass =
-  'h-8 w-auto max-w-[15rem] !my-0 pl-3 pr-8 text-[13px] rounded-lg bg-n-solid-1 text-n-slate-12 outline outline-1 -outline-offset-1 outline-n-weak cursor-pointer transition-colors hover:outline-n-slate-6 focus:outline-n-brand';
+  'h-8 w-auto max-w-[15rem] !my-0 pl-3 pr-8 text-[13px] rounded-lg bg-n-solid-1 text-n-slate-12 outline outline-1 -outline-offset-1 outline-n-control cursor-pointer transition-colors hover:outline-n-slate-11';
 
 const periodOptions = computed(() => [
   { value: 'today', label: t('FINTURE_HOME.FILTERS.PERIOD_TODAY') },
@@ -220,10 +220,15 @@ const periodOptions = computed(() => [
   { value: '30', label: t('FINTURE_HOME.FILTERS.PERIOD_30') },
 ]);
 
+// Segmentado único (Início e Dashboard SDR), padrão FilterSegment da
+// White-Label: ativo branco com sublinhado laranja de 2px.
+const segmentActiveClass =
+  'bg-n-solid-1 text-n-slate-12 shadow-[inset_0_-2px_0_rgb(var(--brand))]';
+const segmentIdleClass = 'text-n-slate-11 hover:text-n-slate-12';
 const cardClass =
   'flex flex-col gap-3 p-4 rounded-xl bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak';
 const groupLabelClass =
-  'text-[11px] font-medium tracking-wide uppercase text-n-slate-10';
+  'text-xs font-medium tracking-wide uppercase text-n-slate-10';
 </script>
 
 <template>
@@ -255,10 +260,16 @@ const groupLabelClass =
       </div>
     </header>
 
-    <div class="flex flex-col flex-1 min-h-0 gap-6 px-6 py-5 overflow-y-auto">
+    <div
+      class="flex flex-col flex-1 min-h-0 gap-6 px-4 pt-5 pb-24 overflow-y-auto md:px-6 md:pb-5"
+    >
       <!-- Filtros -->
       <div class="flex flex-wrap items-center gap-2">
-        <select v-model="inboxId" :class="selectClass">
+        <select
+          v-model="inboxId"
+          :class="selectClass"
+          :aria-label="t('FINTURE_HOME.FILTERS.ALL_INBOXES')"
+        >
           <option value="">{{ t('FINTURE_HOME.FILTERS.ALL_INBOXES') }}</option>
           <option
             v-for="inbox in inboxes"
@@ -268,7 +279,11 @@ const groupLabelClass =
             {{ inbox.name }}
           </option>
         </select>
-        <select v-model="purpose" :class="selectClass">
+        <select
+          v-model="purpose"
+          :class="selectClass"
+          :aria-label="t('FINTURE_HOME.FILTERS.ALL_PURPOSES')"
+        >
           <option value="">
             {{ t('FINTURE_HOME.FILTERS.ALL_PURPOSES') }}
           </option>
@@ -279,7 +294,11 @@ const groupLabelClass =
             {{ t('FINTURE_HOME.FILTERS.PURPOSE_OPERATIONAL') }}
           </option>
         </select>
-        <select v-model="teamId" :class="selectClass">
+        <select
+          v-model="teamId"
+          :class="selectClass"
+          :aria-label="t('FINTURE_HOME.FILTERS.ALL_TEAMS')"
+        >
           <option value="">{{ t('FINTURE_HOME.FILTERS.ALL_TEAMS') }}</option>
           <option v-for="team in teams" :key="team.id" :value="String(team.id)">
             {{ team.name }}
@@ -288,19 +307,16 @@ const groupLabelClass =
         </select>
         <div
           class="inline-flex gap-0.5 p-0.5 ml-auto rounded-lg bg-n-alpha-1 outline outline-1 -outline-offset-1 outline-n-weak"
-          role="tablist"
+          role="group"
         >
           <button
             v-for="option in periodOptions"
             :key="option.value"
             type="button"
-            role="tab"
-            :aria-selected="period === option.value"
+            :aria-pressed="period === option.value"
             class="px-3 py-1 text-[13px] font-medium rounded-md transition-colors"
             :class="
-              period === option.value
-                ? 'bg-n-solid-1 text-n-slate-12 shadow-sm'
-                : 'text-n-slate-11 hover:text-n-slate-12'
+              period === option.value ? segmentActiveClass : segmentIdleClass
             "
             @click="period = option.value"
           >
@@ -495,7 +511,7 @@ const groupLabelClass =
                           column.key === 'waiting_reply' &&
                           row.oldest_waiting_since
                         "
-                        class="text-[11px] text-n-slate-10"
+                        class="text-xs text-n-slate-10"
                         :title="t('FINTURE_HOME.TEAMS.OLDEST_TITLE')"
                       >
                         {{
@@ -667,7 +683,7 @@ const groupLabelClass =
                   </span>
                 </li>
                 <li
-                  class="grid grid-cols-[8rem_1fr_7.5rem] gap-3 text-[11px] text-n-slate-10"
+                  class="grid grid-cols-[8rem_1fr_7.5rem] gap-3 text-xs text-n-slate-10"
                   aria-hidden="true"
                 >
                   <span />

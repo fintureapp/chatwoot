@@ -109,7 +109,7 @@ const clear = () => {
           v-model="search"
           type="search"
           :placeholder="searchPlaceholder"
-          class="reset-base w-full h-7 px-2 text-xs border rounded-md bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
+          class="reset-base w-full h-7 px-2 text-xs border rounded-md bg-n-background border-n-control text-n-slate-12"
         />
       </li>
       <DropdownSection height="max-h-64">

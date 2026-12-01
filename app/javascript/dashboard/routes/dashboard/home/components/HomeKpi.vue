@@ -39,6 +39,13 @@ const fmt = number =>
   (formatters[props.format] || formatters.number).format(number);
 const formatted = computed(() => fmt(props.value));
 const highlight = computed(() => (props.value > 0 ? props.tone : 'default'));
+// Número no tamanho original (32px). Só valores longos (moeda na casa dos
+// milhões) reduzem conforme a largura do card, para não sair dele.
+const valueSizeClass = computed(() =>
+  formatted.value.length > 9
+    ? 'text-[clamp(1.25rem,13.5cqi,2rem)]'
+    : 'text-[2rem]'
+);
 
 const DELTA_ICONS = {
   up: 'i-lucide-trending-up',
@@ -61,7 +68,7 @@ const deltaText = computed(() => {
 <template>
   <button
     type="button"
-    class="flex flex-col h-full gap-2 p-4 text-left rounded-xl bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak min-h-[120px] transition-colors group"
+    class="flex flex-col h-full min-w-0 gap-2 p-4 text-left rounded-xl bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak min-h-[120px] transition-colors group [container-type:inline-size]"
     :class="
       isUnavailable
         ? 'cursor-default'
@@ -90,8 +97,9 @@ const deltaText = computed(() => {
     </template>
     <template v-else>
       <span
-        class="text-[32px] font-semibold leading-none tracking-tight tabular-nums"
+        class="max-w-full font-heading font-semibold leading-none tracking-tight tabular-nums"
         :class="{
+          [valueSizeClass]: true,
           'text-n-slate-12': highlight === 'default',
           'text-n-ruby-11': highlight === 'crit',
           'text-n-amber-11': highlight === 'warn',

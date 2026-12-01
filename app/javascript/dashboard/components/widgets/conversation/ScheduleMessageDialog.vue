@@ -259,7 +259,7 @@ const tabClass = active =>
     : 'text-n-slate-11 hover:text-n-slate-12';
 
 const inputClass =
-  'h-9 px-2.5 text-sm border rounded-lg bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand';
+  'h-9 px-2.5 text-sm rounded-lg bg-n-background text-n-slate-12';
 </script>
 
 <template>
@@ -359,7 +359,7 @@ const inputClass =
         <textarea
           v-model="content"
           rows="5"
-          class="px-2.5 py-2 text-sm border rounded-lg resize-y bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
+          class="px-2.5 py-2 text-sm rounded-lg resize-y bg-n-background text-n-slate-12"
         />
       </label>
 

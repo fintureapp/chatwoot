@@ -136,6 +136,7 @@ watch(
             @click.stop
           >
             <Checkbox v-model="selectedModel" />
+            <span class="sr-only">{{ currentContact.name }}</span>
           </label>
         </template>
       </Avatar>
@@ -212,7 +213,7 @@ watch(
         class="absolute flex flex-col ltr:right-3 rtl:left-3"
         :class="showMetaSection ? 'top-8' : 'top-4'"
       >
-        <span class="ml-auto font-normal leading-4 text-xxs">
+        <span class="ml-auto font-normal leading-4 text-xs">
           <TimeAgo
             :last-activity-timestamp="chat.timestamp"
             :created-at-timestamp="chat.created_at"

@@ -82,9 +82,14 @@ const selectedModel = computed({
   >
     <!-- LEFT SECTION -->
     <div class="flex items-center gap-2 min-w-0 flex-1">
-      <div class="flex items-center justify-center flex-shrink-0" @click.stop>
+      <!-- label: dá nome ao checkbox de seleção (nome do contato, só para leitor de tela) -->
+      <label
+        class="flex items-center justify-center flex-shrink-0 m-0"
+        @click.stop
+      >
         <Checkbox v-model="selectedModel" />
-      </div>
+        <span class="sr-only">{{ currentContact.name }}</span>
+      </label>
 
       <div class="w-px h-3 bg-n-slate-6 flex-shrink-0" />
 

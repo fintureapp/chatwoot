@@ -30,7 +30,7 @@ const rows = computed(() => {
     <template v-for="(row, index) in rows" :key="row.slug">
       <div
         v-if="index && row.conv !== null"
-        class="flex items-center gap-1.5 pl-3 py-0.5 text-[11px] text-n-slate-11"
+        class="flex items-center gap-1.5 pl-3 py-0.5 text-xs text-n-slate-11"
       >
         <Icon icon="i-lucide-corner-down-right" class="size-3 text-n-slate-9" />
         <span class="font-semibold text-n-teal-11">{{ `${row.conv}%` }}</span>

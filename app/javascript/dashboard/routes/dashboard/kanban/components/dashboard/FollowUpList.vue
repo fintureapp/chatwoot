@@ -29,9 +29,7 @@ const dueLabel = epoch => {
     class="flex flex-col gap-4 p-4 rounded-xl bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak"
   >
     <div>
-      <div
-        class="text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
-      >
+      <div class="text-xs font-bold uppercase tracking-wider text-n-slate-10">
         {{ t('KANBAN.DASHBOARD.MY_FOLLOWUPS_EYEBROW') }}
       </div>
       <h3 class="text-sm font-medium text-n-slate-12">

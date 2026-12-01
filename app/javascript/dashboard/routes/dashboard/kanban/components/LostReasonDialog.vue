@@ -54,7 +54,7 @@ defineExpose({ open });
         </span>
         <select
           v-model="selectedReason"
-          class="w-full h-10 px-3 text-sm border rounded-lg bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
+          class="w-full h-10 px-3 text-sm rounded-lg bg-n-background text-n-slate-12"
         >
           <option value="" disabled>
             {{ t('KANBAN.LOST_DIALOG.REASON_PLACEHOLDER') }}
@@ -76,7 +76,7 @@ defineExpose({ open });
           v-model="comment"
           rows="3"
           :placeholder="t('KANBAN.LOST_DIALOG.COMMENT_PLACEHOLDER')"
-          class="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
+          class="w-full px-3 py-2 text-sm rounded-lg resize-none bg-n-background text-n-slate-12"
         />
       </label>
     </div>

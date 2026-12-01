@@ -350,7 +350,7 @@ const stageTimeExcluded = computed(
 // margin-bottom nos selects — w-auto + max-w + !my-0 neutralizam ambos (senão os
 // campos ficam gigantes/empilhados e desalinhados na vertical).
 const selectClass =
-  'h-8 w-auto max-w-[15rem] !my-0 pl-3 pr-8 text-[13px] rounded-lg bg-n-solid-1 text-n-slate-12 outline outline-1 -outline-offset-1 outline-n-weak cursor-pointer transition-colors hover:outline-n-slate-6 focus:outline-n-brand';
+  'h-8 w-auto max-w-[15rem] !my-0 pl-3 pr-8 text-[13px] rounded-lg bg-n-solid-1 text-n-slate-12 outline outline-1 -outline-offset-1 outline-n-control cursor-pointer transition-colors hover:outline-n-slate-11';
 
 const periodOptions = computed(() => [
   { value: '7', label: t('KANBAN.DASHBOARD.PERIOD_7_SHORT') },
@@ -444,18 +444,19 @@ const views = computed(() => [
 
       <!-- Período (segmentado) -->
       <div
-        class="inline-flex gap-0.5 p-0.5 rounded-lg bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak"
+        class="inline-flex gap-0.5 p-0.5 rounded-lg bg-n-alpha-1 outline outline-1 -outline-offset-1 outline-n-weak"
         role="group"
       >
         <button
           v-for="opt in periodOptions"
           :key="opt.value"
           type="button"
+          :aria-pressed="period === opt.value"
           class="px-3 py-1 text-[13px] font-medium rounded-md transition-colors"
           :class="
             period === opt.value
-              ? 'bg-n-brand text-n-brand-contrast shadow-sm'
-              : 'text-n-slate-11 hover:text-n-slate-12 hover:bg-n-alpha-1'
+              ? 'bg-n-solid-1 text-n-slate-12 shadow-[inset_0_-2px_0_rgb(var(--brand))]'
+              : 'text-n-slate-11 hover:text-n-slate-12'
           "
           @click="period = opt.value"
         >
@@ -522,7 +523,7 @@ const views = computed(() => [
           >
             <div>
               <div
-                class="text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                class="text-xs font-bold uppercase tracking-wider text-n-slate-10"
               >
                 {{ t('KANBAN.DASHBOARD.TREND_EYEBROW') }}
               </div>
@@ -543,7 +544,7 @@ const views = computed(() => [
           >
             <div>
               <div
-                class="text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                class="text-xs font-bold uppercase tracking-wider text-n-slate-10"
               >
                 {{ t('KANBAN.DASHBOARD.VELOCITY_EYEBROW') }}
               </div>
@@ -580,7 +581,7 @@ const views = computed(() => [
             <div class="flex items-baseline justify-between gap-3">
               <div>
                 <div
-                  class="text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                  class="text-xs font-bold uppercase tracking-wider text-n-slate-10"
                 >
                   {{ t('KANBAN.DASHBOARD.CONVERSION') }}
                 </div>
@@ -605,7 +606,7 @@ const views = computed(() => [
             <div class="flex items-baseline justify-between gap-3">
               <div>
                 <div
-                  class="text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                  class="text-xs font-bold uppercase tracking-wider text-n-slate-10"
                 >
                   {{ t('KANBAN.DASHBOARD.MIX_EYEBROW') }}
                 </div>
@@ -632,7 +633,7 @@ const views = computed(() => [
             <div class="flex items-baseline justify-between gap-3">
               <div>
                 <div
-                  class="text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                  class="text-xs font-bold uppercase tracking-wider text-n-slate-10"
                 >
                   {{ t('KANBAN.DASHBOARD.LOSS_EYEBROW') }}
                 </div>
@@ -692,7 +693,7 @@ const views = computed(() => [
             <div class="flex items-baseline justify-between gap-3">
               <div>
                 <div
-                  class="text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                  class="text-xs font-bold uppercase tracking-wider text-n-slate-10"
                 >
                   {{ t('KANBAN.DASHBOARD.CARGA_EYEBROW') }}
                 </div>
@@ -716,7 +717,7 @@ const views = computed(() => [
           >
             <div>
               <div
-                class="text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                class="text-xs font-bold uppercase tracking-wider text-n-slate-10"
               >
                 {{ t('KANBAN.DASHBOARD.FOLLOWUPS_EYEBROW') }}
               </div>
@@ -767,7 +768,7 @@ const views = computed(() => [
             <div class="flex items-baseline justify-between gap-3">
               <div>
                 <div
-                  class="text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                  class="text-xs font-bold uppercase tracking-wider text-n-slate-10"
                 >
                   {{ t('KANBAN.DASHBOARD.GARGALO_EYEBROW') }}
                 </div>
@@ -802,7 +803,7 @@ const views = computed(() => [
           >
             <div>
               <div
-                class="text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                class="text-xs font-bold uppercase tracking-wider text-n-slate-10"
               >
                 {{ t('KANBAN.DASHBOARD.SLA_EYEBROW') }}
               </div>
@@ -837,7 +838,7 @@ const views = computed(() => [
             <div class="flex items-baseline justify-between gap-3">
               <div>
                 <div
-                  class="text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                  class="text-xs font-bold uppercase tracking-wider text-n-slate-10"
                 >
                   {{ t('KANBAN.DASHBOARD.STALLED_EYEBROW') }}
                 </div>
@@ -854,27 +855,27 @@ const views = computed(() => [
                 <thead>
                   <tr class="text-left">
                     <th
-                      class="pb-2 pl-1 text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                      class="pb-2 pl-1 text-xs font-bold uppercase tracking-wider text-n-slate-10"
                     >
                       {{ t('KANBAN.DASHBOARD.COL_CONTACT') }}
                     </th>
                     <th
-                      class="pb-2 text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                      class="pb-2 text-xs font-bold uppercase tracking-wider text-n-slate-10"
                     >
                       {{ t('KANBAN.DASHBOARD.COL_PRODUCT') }}
                     </th>
                     <th
-                      class="pb-2 text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                      class="pb-2 text-xs font-bold uppercase tracking-wider text-n-slate-10"
                     >
                       {{ t('KANBAN.DASHBOARD.COL_STAGE') }}
                     </th>
                     <th
-                      class="pb-2 text-right text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                      class="pb-2 text-right text-xs font-bold uppercase tracking-wider text-n-slate-10"
                     >
                       {{ t('KANBAN.DASHBOARD.COL_STALLED') }}
                     </th>
                     <th
-                      class="pb-2 text-[10.5px] font-bold uppercase tracking-wider text-n-slate-10"
+                      class="pb-2 text-xs font-bold uppercase tracking-wider text-n-slate-10"
                     >
                       {{ t('KANBAN.DASHBOARD.COL_ASSIGNEE') }}
                     </th>

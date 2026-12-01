@@ -32,14 +32,19 @@ describe('#validateAuthenticateRoutePermission', () => {
       // Mock the store to simulate user not logged in
       store.getters.isLoggedIn = false;
 
-      // Mock window.location.assign
+      // Mock window.location.assign (restaurado no fim: sem isolamento entre
+      // arquivos, um location falso quebra o ApiClient de outros specs)
       const mockAssign = vi.fn();
+      const originalLocation = window.location;
       delete window.location;
       window.location = { assign: mockAssign };
 
-      validateAuthenticateRoutePermission(to, next);
-
-      expect(mockAssign).toHaveBeenCalledWith('/app/login');
+      try {
+        validateAuthenticateRoutePermission(to, next);
+        expect(mockAssign).toHaveBeenCalledWith('/app/login');
+      } finally {
+        window.location = originalLocation;
+      }
     });
   });
 

@@ -117,7 +117,7 @@ const openContact = contact => {
         @submit.prevent="submit"
       >
         <label
-          class="relative flex items-center w-full h-12 gap-2 px-4 transition-colors rounded-xl bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak focus-within:outline-n-brand"
+          class="relative flex items-center w-full h-12 gap-2 px-4 transition-colors rounded-xl bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-control focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-n-slate-12 focus-within:ring-2 focus-within:ring-n-brand"
         >
           <Icon
             icon="i-lucide-search"
@@ -126,8 +126,9 @@ const openContact = contact => {
           <input
             v-model="query"
             type="text"
-            class="flex-1 h-full text-base bg-transparent border-0 outline-none reset-base text-n-slate-12 placeholder:text-n-slate-10 !mb-0"
+            class="flex-1 h-full text-base bg-transparent border-0 outline-none focus-visible:!outline-none focus-visible:!shadow-none reset-base text-n-slate-12 placeholder:text-n-slate-10 !mb-0"
             :placeholder="t('CUSTOMERS.SEARCH_PLACEHOLDER')"
+            :aria-label="t('CUSTOMERS.SEARCH_PLACEHOLDER')"
             autocomplete="off"
             autofocus
           />

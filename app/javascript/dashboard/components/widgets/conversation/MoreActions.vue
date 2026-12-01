@@ -30,7 +30,8 @@ const actionMenuItems = computed(() => {
 
   if (!currentChat.value.muted) {
     items.push({
-      icon: 'i-lucide-volume-off',
+      // Rótulo do upstream é "Bloquear contato"; volume-off sugeria só silenciar.
+      icon: 'i-lucide-ban',
       label: t('CONTACT_PANEL.MUTE_CONTACT'),
       action: 'mute',
       value: 'mute',
@@ -102,6 +103,9 @@ onUnmounted(() => {
     >
       <ButtonV4
         v-tooltip="$t('CONVERSATION.HEADER.MORE_ACTIONS')"
+        :aria-label="$t('CONVERSATION.HEADER.MORE_ACTIONS')"
+        aria-haspopup="menu"
+        :aria-expanded="showActionsDropdown"
         size="sm"
         variant="ghost"
         color="slate"
@@ -114,6 +118,7 @@ onUnmounted(() => {
         :menu-items="actionMenuItems"
         class="mt-1 ltr:right-0 rtl:left-0 top-full"
         @action="handleActionClick"
+        @close="toggleDropdown(false)"
       />
     </div>
     <EmailTranscriptModal

@@ -1,7 +1,6 @@
 <script setup>
-import { computed, inject } from 'vue';
+import { computed, inject, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useToggle } from '@vueuse/core';
 import { useRoute, useRouter } from 'vue-router';
 import { frontendURL, conversationUrl } from 'dashboard/helper/URLHelper';
 import { KANBAN_VIEW_STATE_KEY } from 'dashboard/routes/dashboard/kanban/composables/useKanbanViewState';
@@ -9,7 +8,10 @@ import {
   visibleCardFields,
   resolveFieldValue,
 } from 'dashboard/routes/dashboard/kanban/config/cardFields';
-import { NEXT_ACTION_ATTRIBUTE_KEY } from 'dashboard/routes/dashboard/kanban/config/stages';
+import {
+  NEXT_ACTION_ATTRIBUTE_KEY,
+  resolveStage,
+} from 'dashboard/routes/dashboard/kanban/config/stages';
 import {
   QUOTE_ATTRIBUTE_KEY,
   FOLLOW_UP_DUE_ATTRIBUTE_KEY,
@@ -41,9 +43,14 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Etapas da caixa ({ slug, name }) para o "Mover para etapa…" do menu.
+  stages: {
+    type: Array,
+    default: () => [],
+  },
 });
 
-const emit = defineEmits(['open', 'won', 'lost']);
+const emit = defineEmits(['open', 'won', 'lost', 'move']);
 
 const { t } = useI18n();
 const route = useRoute();
@@ -120,8 +127,37 @@ const goToConversation = () => {
 
 // Ações utilitárias do card, agora recolhidas num menu discreto ("⋯") no canto
 // superior direito — antes eram 3 botões fixos poluindo o rodapé do card.
-const [isMenuOpen, toggleMenu] = useToggle(false);
-const menuItems = computed(() => [
+const isMenuOpen = ref(false);
+const toggleMenu = (value = !isMenuOpen.value) => {
+  isMenuOpen.value = value;
+};
+// Alternativa ao arraste (WCAG 2.5.7): o menu troca para a lista de etapas.
+const menuMode = ref('main');
+const menuTriggerRef = ref(null);
+const menuWrapperRef = ref(null);
+const currentStage = computed(() =>
+  resolveStage(
+    props.conversation,
+    props.stages.map(stage => stage.slug)
+  )
+);
+const stageItems = computed(() => [
+  {
+    icon: 'i-lucide-arrow-left',
+    label: t('KANBAN.CARD.MOVE_BACK'),
+    action: 'move-back',
+    value: 'move-back',
+  },
+  ...props.stages
+    .filter(stage => stage.slug !== currentStage.value)
+    .map(stage => ({
+      icon: 'i-lucide-arrow-right',
+      label: stage.name,
+      action: 'move',
+      value: stage.slug,
+    })),
+]);
+const mainItems = computed(() => [
   {
     icon: 'i-lucide-sticky-note',
     label: t('KANBAN.CARD.ADD_NOTE'),
@@ -140,13 +176,50 @@ const menuItems = computed(() => [
     action: 'open-conversation',
     value: 'open-conversation',
   },
+  ...(props.stages.length > 1
+    ? [
+        {
+          icon: 'i-lucide-arrow-right-left',
+          label: t('KANBAN.CARD.MOVE_TO_STAGE'),
+          action: 'move-menu',
+          value: 'move-menu',
+        },
+      ]
+    : []),
 ]);
+const menuItems = computed(() =>
+  menuMode.value === 'stages' ? stageItems.value : mainItems.value
+);
 
-const onMenuAction = ({ action }) => {
+// Foco no 1º item ao abrir (teclado) e ao trocar de nível no menu.
+const focusFirstItem = async () => {
+  await nextTick();
+  menuWrapperRef.value?.querySelector('[role="menuitem"]')?.focus();
+};
+watch(isMenuOpen, isOpen => {
+  if (!isOpen) menuMode.value = 'main';
+});
+const closeMenu = ({ returnFocus = false } = {}) => {
   toggleMenu(false);
+  if (returnFocus) menuTriggerRef.value?.focus();
+};
+const onTriggerClick = () => {
+  toggleMenu();
+  if (isMenuOpen.value) focusFirstItem();
+};
+
+const onMenuAction = ({ action, value }) => {
+  if (action === 'move-menu' || action === 'move-back') {
+    menuMode.value = action === 'move-menu' ? 'stages' : 'main';
+    focusFirstItem();
+    return;
+  }
+  closeMenu();
   if (action === 'note') open('note');
   else if (action === 'next-action') open('next-action');
   else if (action === 'open-conversation') goToConversation();
+  else if (action === 'move')
+    emit('move', { conversation: props.conversation, stage: value });
 };
 </script>
 
@@ -162,22 +235,29 @@ const onMenuAction = ({ action }) => {
     role="button"
     tabindex="0"
     @click="open('detail')"
-    @keydown.enter="open('detail')"
+    @keydown.enter.self.prevent="open('detail')"
+    @keydown.space.self.prevent="open('detail')"
   >
     <!-- Menu discreto de ações (⋯) no canto superior direito. stop no click E
          pointerdown para não iniciar drag nem abrir o detalhe do card. -->
     <div
+      ref="menuWrapperRef"
       v-on-clickaway="() => toggleMenu(false)"
       class="absolute z-10 ltr:right-2 rtl:left-2 top-2"
       @click.stop
       @pointerdown.stop
+      @keydown.esc.stop="closeMenu({ returnFocus: true })"
     >
       <button
+        ref="menuTriggerRef"
         type="button"
         class="flex items-center justify-center rounded-lg size-7 text-n-slate-10 hover:bg-n-alpha-2 hover:text-n-slate-12 transition-colors"
         :class="{ 'bg-n-alpha-2 text-n-slate-12': isMenuOpen }"
         :title="$t('KANBAN.CARD.MORE_ACTIONS')"
-        @click.stop="toggleMenu()"
+        :aria-label="$t('KANBAN.CARD.MORE_ACTIONS')"
+        aria-haspopup="menu"
+        :aria-expanded="isMenuOpen"
+        @click.stop="onTriggerClick"
       >
         <Icon icon="i-lucide-more-horizontal" class="size-4" />
       </button>
@@ -186,6 +266,7 @@ const onMenuAction = ({ action }) => {
         :menu-items="menuItems"
         class="mt-1 ltr:right-0 rtl:left-0 top-full"
         @action="onMenuAction"
+        @close="closeMenu({ returnFocus: true })"
       />
     </div>
 
@@ -209,7 +290,7 @@ const onMenuAction = ({ action }) => {
     <div class="flex items-center min-w-0">
       <span
         v-if="assignee"
-        class="inline-flex items-center gap-1.5 max-w-full px-2 py-1 text-xs font-semibold rounded-full bg-n-blue-3 text-n-blue-11 outline outline-1 -outline-offset-1 outline-n-blue-6"
+        class="inline-flex items-center gap-1.5 max-w-full px-2 py-1 text-xs font-semibold rounded-full bg-n-alpha-2 text-n-slate-12 outline outline-1 -outline-offset-1 outline-n-container"
         :title="$t('KANBAN.CARD.ASSIGNEE')"
       >
         <Avatar
@@ -222,7 +303,7 @@ const onMenuAction = ({ action }) => {
       </span>
       <span
         v-else-if="isAiAttending"
-        class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-semibold rounded-full bg-n-brand/10 text-n-blue-11"
+        class="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-semibold rounded-full bg-n-alpha-2 text-n-slate-12"
       >
         <Icon icon="i-lucide-bot" class="size-3.5 shrink-0" />
         {{ $t('CONVERSATION.ATTENDANCE.AI_ATTENDING') }}
@@ -278,7 +359,7 @@ const onMenuAction = ({ action }) => {
       />
       <div class="flex flex-col min-w-0 gap-0.5">
         <span
-          class="text-[10px] font-semibold tracking-wide uppercase text-n-amber-11"
+          class="text-xs font-semibold tracking-wide uppercase text-n-amber-11"
         >
           {{ $t('KANBAN.CARD.NEXT_ACTION') }}
         </span>

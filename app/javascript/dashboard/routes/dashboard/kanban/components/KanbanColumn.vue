@@ -29,6 +29,11 @@ const props = defineProps({
     type: [Number, String],
     default: null,
   },
+  // Etapas da caixa ({ slug, name }) para o "Mover para etapa…" do card.
+  stages: {
+    type: Array,
+    default: () => [],
+  },
 });
 
 const emit = defineEmits([
@@ -38,6 +43,7 @@ const emit = defineEmits([
   'open',
   'won',
   'lost',
+  'move',
 ]);
 
 const accentClass = {
@@ -53,7 +59,7 @@ const inboxNameFor = card => props.inboxNames[card.inbox_id] || '';
 
 <template>
   <div
-    class="flex flex-col w-72 shrink-0 rounded-xl bg-n-solid-1 outline -outline-offset-1 max-h-full transition-colors"
+    class="flex flex-col w-full shrink-0 rounded-xl bg-n-solid-1 outline -outline-offset-1 transition-colors md:w-72 md:max-h-full"
     :class="
       isDragging
         ? 'outline-2 outline-dashed outline-n-brand'
@@ -91,9 +97,11 @@ const inboxNameFor = card => props.inboxNames[card.inbox_id] || '';
             :inbox-name="inboxNameFor(element)"
             :kanban-type="kanbanType"
             :is-highlighted="element.id === highlightedId"
+            :stages="stages"
             @open="emit('open', $event)"
             @won="emit('won', $event)"
             @lost="emit('lost', $event)"
+            @move="emit('move', $event)"
           />
         </template>
         <template #footer>

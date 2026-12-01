@@ -11,6 +11,7 @@ import {
 
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import Button from 'dashboard/components-next/button/Button.vue';
 
 const props = defineProps({
   conversationId: {
@@ -125,13 +126,13 @@ watch(
       <h3 class="text-xs font-semibold tracking-wide uppercase text-n-slate-10">
         {{ $t('KANBAN.QUOTE.TITLE') }}
       </h3>
-      <button
+      <Button
         v-if="!editing && !uiFlags.isFetching"
-        class="text-xs text-n-brand hover:underline"
+        link
+        xs
+        :label="quote ? $t('KANBAN.DRAWER.EDIT') : $t('KANBAN.DRAWER.ADD')"
         @click="startEdit"
-      >
-        {{ quote ? $t('KANBAN.DRAWER.EDIT') : $t('KANBAN.DRAWER.ADD') }}
-      </button>
+      />
     </div>
 
     <div
@@ -171,7 +172,8 @@ watch(
         <select
           v-if="field.type === 'select'"
           v-model="draft.data[field.key]"
-          class="h-8 px-2 text-sm border rounded-lg bg-n-background border-n-weak text-n-slate-12"
+          :aria-label="$t(field.labelKey)"
+          class="h-8 px-2 text-sm rounded-lg bg-n-background text-n-slate-12"
         >
           <option :value="undefined">—</option>
           <option
@@ -217,6 +219,7 @@ watch(
             <span class="text-xs text-n-slate-11">{{ band }}</span>
             <input
               v-model.number="draft.data.lives[band]"
+              :aria-label="band"
               type="number"
               min="0"
               :placeholder="$t('KANBAN.QUOTE.PLACEHOLDER_ZERO')"
@@ -228,16 +231,18 @@ watch(
         <textarea
           v-else-if="field.type === 'textarea'"
           v-model="draft.data[field.key]"
+          :aria-label="$t(field.labelKey)"
           rows="2"
           :maxlength="1000"
-          class="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
+          class="w-full px-3 py-2 text-sm rounded-lg resize-none bg-n-background text-n-slate-12"
         />
 
         <input
           v-else
           v-model="draft.data[field.key]"
+          :aria-label="$t(field.labelKey)"
           :type="field.type === 'number' ? 'number' : 'text'"
-          class="h-8 px-2 text-sm border rounded-lg bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
+          class="h-8 px-2 text-sm rounded-lg bg-n-background text-n-slate-12"
         />
       </div>
 
@@ -248,28 +253,29 @@ watch(
         </label>
         <input
           v-model.number="draft.total_value"
+          :aria-label="$t(productConfig.totalValueLabelKey)"
           type="number"
           min="0"
           step="0.01"
           :placeholder="$t('KANBAN.QUOTE.PLACEHOLDER_MONEY')"
-          class="h-8 px-2 text-sm border rounded-lg bg-n-background border-n-weak text-n-slate-12 focus:border-n-brand"
+          class="h-8 px-2 text-sm rounded-lg bg-n-background text-n-slate-12"
         />
       </div>
 
       <div class="flex items-center gap-2">
-        <button
-          class="px-3 h-8 text-sm rounded-lg bg-n-brand text-n-brand-contrast disabled:opacity-50"
+        <Button
+          sm
+          :label="$t('KANBAN.DRAWER.SAVE')"
           :disabled="uiFlags.isSaving"
           @click="save"
-        >
-          {{ $t('KANBAN.DRAWER.SAVE') }}
-        </button>
-        <button
-          class="px-3 h-8 text-sm rounded-lg text-n-slate-11 hover:bg-n-alpha-2"
+        />
+        <Button
+          sm
+          ghost
+          slate
+          :label="$t('KANBAN.DRAWER.CANCEL')"
           @click="editing = false"
-        >
-          {{ $t('KANBAN.DRAWER.CANCEL') }}
-        </button>
+        />
       </div>
     </div>
 
@@ -284,7 +290,7 @@ watch(
             {{ $t(quoteProduct(quote.product_type)?.labelKey) }}
             <span
               v-if="quote.source === 'n8n'"
-              class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-n-alpha-2 text-n-slate-11"
+              class="ml-1 px-1.5 py-0.5 text-xs rounded bg-n-alpha-2 text-n-slate-11"
               :title="$t('KANBAN.QUOTE.SOURCE_N8N')"
             >
               <Icon icon="i-lucide-bot" class="inline size-3" />

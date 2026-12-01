@@ -8,8 +8,12 @@ h3,
 h4,
 h5,
 h6 {
-  // Títulos em IBM Plex Sans (manual de marca Finture)
-  @apply font-heading font-medium text-n-slate-12;
+  // Títulos em IBM Plex Sans (manual de marca Finture). O !important vem do
+  // overlay finture-theme.css, que forçava Plex nos h1–h6 em produção: os
+  // papéis do upstream (.text-heading-*) usam font-inter, que no fork é
+  // Space Grotesk.
+  @apply font-medium text-n-slate-12;
+  @apply font-heading #{!important};
 }
 
 p {
@@ -67,7 +71,7 @@ textarea {
 // Field base styles (Input, TextArea, Select)
 @layer components {
   .field-base {
-    @apply block box-border w-full transition-colors duration-[0.25s] ease-[ease-in-out] focus:outline-n-brand dark:focus:outline-n-brand appearance-none mx-0 mt-0 mb-4 py-2 px-3 rounded-lg text-sm font-normal bg-n-alpha-black2 placeholder:text-n-slate-10 dark:placeholder:text-n-slate-10 text-n-slate-12 border-none outline outline-1 outline-n-weak dark:outline-n-weak hover:outline-n-slate-6 dark:hover:outline-n-slate-6;
+    @apply block box-border w-full transition-colors duration-[0.25s] ease-[ease-in-out] focus:outline-n-brand dark:focus:outline-n-brand appearance-none mx-0 mt-0 mb-4 py-2 px-3 rounded-lg text-sm font-normal bg-n-alpha-black2 placeholder:text-n-slate-10 dark:placeholder:text-n-slate-10 text-n-slate-12 border-none outline outline-1 outline-n-control dark:outline-n-control hover:outline-n-slate-11 dark:hover:outline-n-slate-11;
   }
 
   .field-disabled {
@@ -201,4 +205,29 @@ code {
 // Table
 table {
   @apply border-spacing-0 text-sm w-full;
+}
+
+// Foco visível (DS White-Label; WCAG 2.4.7 e 2.4.11)
+// -------------------------
+// Contorno de 2px em slate-12 (carvão no claro, creme no escuro), afastado
+// 2px, com anel interno laranja de 2px. O contorno garante ≥3:1 em qualquer
+// superfície (o laranja sozinho dá 2,98:1 no creme). Fica fora de @layer e
+// com :not() para vencer os utilitários de outline/ring e dar o mesmo
+// indicador a todos os focáveis (card do Kanban, links da sidebar, abas,
+// campos). O editor do composer (ProseMirror) mantém o comportamento atual.
+:focus-visible:not(.ProseMirror) {
+  outline: 2px solid rgb(var(--slate-12));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgb(var(--brand));
+}
+
+// Campos (input/select/textarea) do estilo global: o seletor de formulário
+// acima tem especificidade alta e mantinha o contorno laranja de 1px no foco.
+// Mesmo anel duplo dos demais focáveis.
+#{$form-input-selector}:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgb(var(--slate-12));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgb(var(--brand));
 }

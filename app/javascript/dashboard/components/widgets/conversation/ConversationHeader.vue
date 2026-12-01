@@ -212,6 +212,8 @@ const copyConversationId = async () => {
       <ConversationCallButton :inbox="inbox" :chat="currentChat" />
       <ButtonV4
         v-tooltip="$t('CONVERSATION.HEADER.TOGGLE_SIDEBAR')"
+        :aria-label="$t('CONVERSATION.HEADER.TOGGLE_SIDEBAR')"
+        :aria-pressed="isContactSidebarOpen"
         size="sm"
         variant="ghost"
         color="slate"

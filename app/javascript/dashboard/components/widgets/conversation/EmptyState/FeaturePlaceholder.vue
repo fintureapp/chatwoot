@@ -1,5 +1,6 @@
 <script>
 import Hotkey from 'dashboard/components/base/Hotkey.vue';
+import { getModifierKey } from 'dashboard/composables/utils/useKbd';
 
 export default {
   components: {
@@ -7,6 +8,8 @@ export default {
   },
   data() {
     return {
+      // ⌘ no macOS; Ctrl no Windows/Linux.
+      modifierKey: getModifierKey(),
       keyShortcuts: [
         {
           key: 'K',
@@ -31,9 +34,10 @@ export default {
     >
       <div class="flex items-center gap-2">
         <Hotkey
-          custom-class="w-8 h-6 text-lg font-medium text-n-slate-12 outline outline-n-container outline-1 bg-n-alpha-3"
+          custom-class="min-w-8 px-1 h-6 font-medium text-n-slate-12 outline outline-n-container outline-1 bg-n-alpha-3"
+          :class="modifierKey.length > 1 ? 'text-xs' : 'text-lg'"
         >
-          ⌘
+          {{ modifierKey }}
         </Hotkey>
         <Hotkey
           custom-class="w-8 h-6 text-xs font-medium text-n-slate-12 outline outline-n-container outline-1 bg-n-alpha-3"

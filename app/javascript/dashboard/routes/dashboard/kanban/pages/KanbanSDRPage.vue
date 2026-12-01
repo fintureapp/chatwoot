@@ -308,12 +308,12 @@ onMounted(async () => {
 <template>
   <section class="flex flex-col w-full h-full overflow-hidden bg-n-surface-1">
     <header
-      class="flex items-center justify-between flex-shrink-0 gap-4 px-6 py-2.5 border-b border-n-weak"
+      class="flex flex-wrap items-center justify-between flex-shrink-0 gap-x-4 gap-y-2 px-4 md:px-6 py-2.5 border-b border-n-weak"
     >
       <h1 class="text-lg font-medium text-n-slate-12">
         {{ t('KANBAN.HEADER_TITLE') }}
       </h1>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <Button
           v-if="activeTab === 'board' && isAdmin && hasSelection"
           color="slate"
@@ -340,11 +340,14 @@ onMounted(async () => {
     <!-- Abas -->
     <nav
       class="flex items-center flex-shrink-0 gap-1 px-4 border-b border-n-weak"
+      role="tablist"
     >
       <button
         v-for="tab in tabs"
         :key="tab.key"
         type="button"
+        role="tab"
+        :aria-selected="activeTab === tab.key"
         class="relative flex items-center gap-1.5 px-3 -mb-px text-sm font-medium transition-colors border-b-2 h-9"
         :class="
           activeTab === tab.key
