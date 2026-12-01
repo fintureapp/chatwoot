@@ -61,9 +61,11 @@ const fieldClass = `w-full ${inputClass}`;
 </script>
 
 <template>
-  <div class="flex items-center gap-2 px-3 py-2 border-b border-n-weak">
+  <div
+    class="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-n-weak"
+  >
     <!-- Busca textual (cliente / produto) — sempre visível -->
-    <div class="relative">
+    <div class="relative w-full sm:w-auto">
       <Icon
         icon="i-lucide-search"
         class="absolute -translate-y-1/2 size-4 text-n-slate-10 top-1/2 ltr:left-2.5 rtl:right-2.5"
@@ -74,7 +76,7 @@ const fieldClass = `w-full ${inputClass}`;
         :placeholder="t('KANBAN.TOOLBAR.SEARCH_PLACEHOLDER')"
         :aria-label="t('KANBAN.TOOLBAR.SEARCH_PLACEHOLDER')"
         :class="inputClass"
-        class="w-64 ltr:!pl-8 rtl:!pr-8"
+        class="w-full sm:w-64 ltr:!pl-8 rtl:!pr-8"
         @input="setFilter('query', $event.target.value)"
       />
     </div>

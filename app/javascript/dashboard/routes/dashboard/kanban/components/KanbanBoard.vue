@@ -187,7 +187,7 @@ const openDrawer = ({ conversation, intent }) => {
   <div class="flex flex-col min-h-0">
     <div
       ref="scrollerRef"
-      class="flex flex-1 gap-3 px-3 py-3 overflow-x-auto min-h-0"
+      class="flex flex-col flex-1 min-h-0 gap-3 px-3 pt-3 pb-24 overflow-y-auto md:flex-row md:pb-3 md:overflow-x-auto"
       @scroll.passive="onScroll"
     >
       <KanbanColumn

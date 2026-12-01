@@ -59,7 +59,7 @@ const inboxNameFor = card => props.inboxNames[card.inbox_id] || '';
 
 <template>
   <div
-    class="flex flex-col w-72 shrink-0 rounded-xl bg-n-solid-1 outline -outline-offset-1 max-h-full transition-colors"
+    class="flex flex-col w-full shrink-0 rounded-xl bg-n-solid-1 outline -outline-offset-1 transition-colors md:w-72 md:max-h-full"
     :class="
       isDragging
         ? 'outline-2 outline-dashed outline-n-brand'

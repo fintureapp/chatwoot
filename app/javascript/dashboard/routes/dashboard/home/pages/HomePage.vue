@@ -260,7 +260,9 @@ const groupLabelClass =
       </div>
     </header>
 
-    <div class="flex flex-col flex-1 min-h-0 gap-6 px-6 py-5 overflow-y-auto">
+    <div
+      class="flex flex-col flex-1 min-h-0 gap-6 px-4 pt-5 pb-24 overflow-y-auto md:px-6 md:pb-5"
+    >
       <!-- Filtros -->
       <div class="flex flex-wrap items-center gap-2">
         <select
