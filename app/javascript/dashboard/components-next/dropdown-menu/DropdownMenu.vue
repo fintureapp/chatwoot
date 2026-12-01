@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, getCurrentInstance } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import Icon from 'dashboard/components-next/icon/Icon.vue';
@@ -55,6 +55,10 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['action', 'search', 'empty', 'close']);
+// Quem usa o menu trata o fechamento por Esc? Só então o Esc é consumido aqui;
+// senão ele segue para os atalhos globais e modais, como antes.
+const instance = getCurrentInstance();
+const handlesClose = () => Boolean(instance?.vnode.props?.onClose);
 
 const { t } = useI18n();
 
@@ -129,6 +133,7 @@ const isAriaMenu = computed(
 
 const onMenuKeydown = event => {
   if (event.key === 'Escape') {
+    if (!handlesClose()) return;
     event.stopPropagation();
     emit('close');
     return;
@@ -139,15 +144,15 @@ const onMenuKeydown = event => {
   ];
   if (!items.length) return;
   event.preventDefault();
-  const atual = items.indexOf(document.activeElement);
-  const ultimo = items.length - 1;
-  const proximo = {
-    ArrowDown: atual < ultimo ? atual + 1 : 0,
-    ArrowUp: atual > 0 ? atual - 1 : ultimo,
+  const current = items.indexOf(document.activeElement);
+  const last = items.length - 1;
+  const next = {
+    ArrowDown: current < last ? current + 1 : 0,
+    ArrowUp: current > 0 ? current - 1 : last,
     Home: 0,
-    End: ultimo,
+    End: last,
   }[event.key];
-  items[proximo].focus();
+  items[next].focus();
 };
 
 const shouldShowEmptyState = computed(() => {

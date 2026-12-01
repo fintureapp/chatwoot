@@ -38,10 +38,32 @@ describe('DropdownMenu (teclado e semântica)', () => {
     wrapper.unmount();
   });
 
-  it('pede para fechar com Esc', async () => {
-    const wrapper = mount(DropdownMenu, { props: { menuItems } });
+  it('pede para fechar com Esc e consome a tecla quando trata o fechamento', async () => {
+    const onClose = vi.fn();
+    const wrapper = mount(DropdownMenu, {
+      props: { menuItems, onClose },
+      attachTo: document.body,
+    });
+    const doDocumento = vi.fn();
+    document.addEventListener('keydown', doDocumento);
     await wrapper.find('[role="menu"]').trigger('keydown', { key: 'Escape' });
-    expect(wrapper.emitted('close')).toHaveLength(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(doDocumento).not.toHaveBeenCalled();
+    document.removeEventListener('keydown', doDocumento);
+    wrapper.unmount();
+  });
+
+  it('deixa o Esc seguir para modais e atalhos quando ninguém trata o fechamento', async () => {
+    const wrapper = mount(DropdownMenu, {
+      props: { menuItems },
+      attachTo: document.body,
+    });
+    const doDocumento = vi.fn();
+    document.addEventListener('keydown', doDocumento);
+    await wrapper.find('[role="menu"]').trigger('keydown', { key: 'Escape' });
+    expect(doDocumento).toHaveBeenCalledTimes(1);
+    document.removeEventListener('keydown', doDocumento);
+    wrapper.unmount();
   });
 
   it('mantém o clique emitindo a ação', async () => {
