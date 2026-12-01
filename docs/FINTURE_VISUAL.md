@@ -20,16 +20,19 @@ As três cores oficiais existem uma vez só, em `--finture-orange` (#EA622D), `-
 
 | Precisa de | Use | Observação |
 |---|---|---|
-| Ação principal, destaque, indicador | `bg-n-brand` | Laranja oficial |
+| Ação principal (botão primário) | `<Button>` padrão, ou `bg-n-button-primary` + `text-n-button-primary-fg` | Carvão no claro e creme no escuro (DS White-Label). Hover/active: `-hover`/`-active` |
+| Destaque de marca, IA, responsável, indicador | `bg-n-brand` | Laranja oficial. Não use em botão de ação |
 | Texto sobre `bg-n-brand` | `text-n-brand-contrast` | Preto Finture (5.2:1). **Não use `text-white`**: dá 3.3:1 |
 | Texto ou link em laranja | `text-n-brand` ou `text-n-blue-11` | Tom escurecido automático (5.2:1 no branco) |
 | Escala de destaque (fundos suaves, hover) | `n-blue-1` … `n-blue-12` | O nome "blue" veio do upstream; os valores são o laranja |
 | Texto principal / secundário | `text-n-slate-12` / `text-n-slate-11` | Neutros quentes |
 | Fundo de navegação | `bg-n-background` | Off-white (claro) e Preto Finture (escuro) |
 | Área de trabalho | `bg-n-surface-1` | Branco (claro) |
-| Sucesso / alerta / erro | `n-teal-*` / `n-amber-*` / `n-ruby-*` | Mantidos distintos do laranja |
+| Sucesso / alerta / erro | `n-teal-*` / `n-amber-*` / `n-ruby-*` | Mantidos distintos do laranja. No claro, os passos 9–11 são `#297A4C` / `#A85408` / `#C81E1E` (AA no branco) |
+| Borda de campo (input, select, textarea) | `outline-n-control` | `--border-control` (≥3:1 contra o fundo) |
+| Foco | nada a fazer: regra global `:focus-visible` em `_base.scss` | Contorno 2px `slate-12` + anel laranja. Não remova o `outline` |
 | Títulos | `font-heading` (h1–h6 já usam) | IBM Plex Sans |
-| Corpo | padrão (`font-sans`) | Space Grotesk |
+| Corpo | padrão (`font-sans`) | Space Grotesk. Piso de 12 px (`text-xs`); pesos 400/500/600 |
 
 Não escreva hex nem cores do Tailwind padrão (`bg-orange-500`, `#EA622D`) direto nos
 componentes. Se faltar um token, crie em `_next-colors.scss` para os dois temas.
