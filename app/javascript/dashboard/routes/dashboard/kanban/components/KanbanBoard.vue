@@ -128,9 +128,14 @@ const persistStage = async (conversation, stage) => {
 };
 
 // "Mover para etapa…" (menu do card e drawer): mesma persistência do arraste.
-// Depois, o foco vai para o card na coluna nova (quem usa teclado não se perde).
+// No arraste, o vuedraggable já moveu o card na lista; aqui só o atributo
+// muda e a assinatura das colunas não, então, depois de a página recalcular os
+// registros, reconstruímos as colunas para o card aparecer na etapa nova. Em
+// seguida, o foco vai para o card na coluna nova (quem usa teclado não se perde).
 const moveCard = async ({ conversation, stage }) => {
   await persistStage(conversation, stage);
+  await nextTick();
+  rebuildColumns();
   await nextTick();
   const card = scrollerRef.value?.querySelector(
     `[data-kanban-card="${conversation.id}"]`
