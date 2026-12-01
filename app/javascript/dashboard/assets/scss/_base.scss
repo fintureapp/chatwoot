@@ -220,3 +220,14 @@ table {
   outline-offset: 2px;
   box-shadow: 0 0 0 2px rgb(var(--brand));
 }
+
+// Campos (input/select/textarea) do estilo global: o seletor de formulário
+// acima tem especificidade alta e mantinha o contorno laranja de 1px no foco.
+// Mesmo anel duplo dos demais focáveis.
+#{$form-input-selector}:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgb(var(--slate-12));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgb(var(--brand));
+}
