@@ -118,6 +118,7 @@ onUnmounted(() => {
         :menu-items="actionMenuItems"
         class="mt-1 ltr:right-0 rtl:left-0 top-full"
         @action="handleActionClick"
+        @close="toggleDropdown(false)"
       />
     </div>
     <EmailTranscriptModal

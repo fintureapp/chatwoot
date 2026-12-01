@@ -127,6 +127,18 @@ const persistStage = async (conversation, stage) => {
   }
 };
 
+// "Mover para etapa…" (menu do card e drawer): mesma persistência do arraste.
+// Depois, o foco vai para o card na coluna nova (quem usa teclado não se perde).
+const moveCard = async ({ conversation, stage }) => {
+  await persistStage(conversation, stage);
+  await nextTick();
+  const card = scrollerRef.value?.querySelector(
+    `[data-kanban-card="${conversation.id}"]`
+  );
+  card?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  card?.focus();
+};
+
 const handleChange = (stageValue, event) => {
   // Só reagimos ao card que ENTRA numa coluna (destino).
   if (!event.added) return;
@@ -187,12 +199,14 @@ const openDrawer = ({ conversation, intent }) => {
         :kanban-type="kanbanType"
         :is-dragging="isDragging"
         :highlighted-id="highlightedId"
+        :stages="stages"
         @change="handleChange(column.stage.value, $event)"
         @drag-start="isDragging = true"
         @drag-end="isDragging = false"
         @open="openDrawer"
         @won="onWon"
         @lost="onLost"
+        @move="moveCard"
       />
     </div>
 
@@ -209,6 +223,8 @@ const openDrawer = ({ conversation, intent }) => {
       :inbox-names="inboxNames"
       :group-history="selectedGroupHistory"
       :group-count="selectedGroupCount"
+      :stages="stages"
+      @move="moveCard"
     />
   </div>
 </template>

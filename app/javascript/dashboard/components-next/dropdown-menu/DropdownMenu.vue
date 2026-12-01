@@ -54,7 +54,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['action', 'search', 'empty']);
+const emit = defineEmits(['action', 'search', 'empty', 'close']);
 
 const { t } = useI18n();
 
@@ -120,6 +120,36 @@ const handleAction = item => {
   emit('action', { action, value, ...rest });
 };
 
+// Menu simples (sem seções) ganha a semântica de menu do WAI-ARIA: role=menu
+// e menuitem, setas/Home/End movem o foco e Esc pede para fechar (@close).
+const isAriaMenu = computed(
+  () =>
+    !hasSections.value && !props.isLoading && filteredMenuItems.value.length > 0
+);
+
+const onMenuKeydown = event => {
+  if (event.key === 'Escape') {
+    event.stopPropagation();
+    emit('close');
+    return;
+  }
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+  const items = [
+    ...event.currentTarget.querySelectorAll('button:not(:disabled)'),
+  ];
+  if (!items.length) return;
+  event.preventDefault();
+  const atual = items.indexOf(document.activeElement);
+  const ultimo = items.length - 1;
+  const proximo = {
+    ArrowDown: atual < ultimo ? atual + 1 : 0,
+    ArrowUp: atual > 0 ? atual - 1 : ultimo,
+    Home: 0,
+    End: ultimo,
+  }[event.key];
+  items[proximo].focus();
+};
+
 const shouldShowEmptyState = computed(() => {
   if (hasSections.value) {
     return filteredMenuSections.value.length === 0;
@@ -154,7 +184,11 @@ onMounted(() => {
         @input="handleSearchInput"
       />
     </div>
-    <div class="flex flex-col gap-2 overflow-y-auto min-h-0 px-2 pb-2">
+    <div
+      class="flex flex-col gap-2 overflow-y-auto min-h-0 px-2 pb-2"
+      :role="isAriaMenu ? 'menu' : undefined"
+      @keydown="onMenuKeydown"
+    >
       <template v-if="hasSections">
         <div
           v-for="(section, sectionIndex) in filteredMenuSections"
@@ -239,6 +273,7 @@ onMounted(() => {
           v-for="(item, index) in filteredMenuItems"
           :key="index"
           type="button"
+          :role="isAriaMenu ? 'menuitem' : undefined"
           class="inline-flex items-center justify-start w-full h-8 min-w-0 gap-2 px-2 py-1.5 transition-all duration-200 ease-in-out border-0 rounded-lg z-60 hover:bg-n-alpha-1 dark:hover:bg-n-alpha-2 disabled:cursor-not-allowed disabled:pointer-events-none disabled:opacity-50"
           :class="{
             'bg-n-alpha-1 dark:bg-n-solid-active': item.isSelected,

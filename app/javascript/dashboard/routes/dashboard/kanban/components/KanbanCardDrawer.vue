@@ -52,9 +52,14 @@ const props = defineProps({
     type: Number,
     default: 1,
   },
+  // Etapas da caixa ({ slug, name }): alternativa ao arraste (WCAG 2.5.7).
+  stages: {
+    type: Array,
+    default: () => [],
+  },
 });
 
-const emit = defineEmits(['update:open']);
+const emit = defineEmits(['update:open', 'move']);
 
 const store = useStore();
 const { t } = useI18n();
@@ -75,6 +80,24 @@ const confirmingDelete = ref(false);
 const record = computed(() =>
   props.conversationId ? getRecordById.value(props.conversationId) : null
 );
+
+// "Mover para etapa": usa as etapas da caixa (as mesmas colunas do board) e a
+// mesma persistência do arraste (KanbanBoard#moveCard). A lista exclui a etapa
+// atual; o campo volta ao placeholder depois de mover.
+const moveTarget = ref('');
+const moveOptions = computed(() => {
+  if (!record.value) return [];
+  const atual = resolveStage(
+    record.value,
+    props.stages.map(stage => stage.slug)
+  );
+  return props.stages.filter(stage => stage.slug !== atual);
+});
+const onMoveSelect = () => {
+  if (!moveTarget.value || !record.value) return;
+  emit('move', { conversation: record.value, stage: moveTarget.value });
+  moveTarget.value = '';
+};
 const notes = computed(() =>
   props.conversationId ? getNotes.value(props.conversationId) : []
 );
@@ -311,7 +334,11 @@ watch(
     }
     if (!wasOpen) return;
     setBackgroundInert(false);
-    focusBeforeOpen?.focus?.();
+    // O card pode ter mudado de coluna (re-render): procura pelo id.
+    const alvo = focusBeforeOpen?.isConnected
+      ? focusBeforeOpen
+      : document.querySelector(`[data-kanban-card="${props.conversationId}"]`);
+    alvo?.focus?.();
     focusBeforeOpen = null;
   },
   { immediate: true }
@@ -422,6 +449,34 @@ watch(
                 </dd>
               </div>
             </dl>
+            <div
+              v-if="stages.length > 1"
+              class="flex items-center gap-3 text-sm"
+            >
+              <label
+                for="kanban-drawer-move-stage"
+                class="w-32 m-0 text-sm font-normal leading-normal shrink-0 text-n-slate-11"
+              >
+                {{ $t('KANBAN.DRAWER.MOVE_TO_STAGE') }}
+              </label>
+              <select
+                id="kanban-drawer-move-stage"
+                v-model="moveTarget"
+                class="flex-1 min-w-0 !mb-0 !h-8 py-1 text-sm"
+                @change="onMoveSelect"
+              >
+                <option value="" disabled>
+                  {{ $t('KANBAN.DRAWER.MOVE_PLACEHOLDER') }}
+                </option>
+                <option
+                  v-for="stage in moveOptions"
+                  :key="stage.slug"
+                  :value="stage.slug"
+                >
+                  {{ stage.name }}
+                </option>
+              </select>
+            </div>
           </section>
 
           <!-- Cotação estruturada (CRM Fase 1) -->
