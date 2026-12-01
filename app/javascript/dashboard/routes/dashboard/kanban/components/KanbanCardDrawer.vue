@@ -462,7 +462,7 @@ watch(
               <select
                 id="kanban-drawer-move-stage"
                 v-model="moveTarget"
-                class="flex-1 min-w-0 !mb-0 !h-8 py-1 text-sm"
+                class="flex-1 min-w-0 !mb-0 !h-8 py-1 pl-3 pr-6 text-sm bg-[right_-1rem_center]"
                 @change="onMoveSelect"
               >
                 <option value="" disabled>
