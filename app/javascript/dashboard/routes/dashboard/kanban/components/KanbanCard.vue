@@ -235,7 +235,7 @@ const onMenuAction = ({ action, value }) => {
     role="button"
     tabindex="0"
     @click="open('detail')"
-    @keydown.enter.self="open('detail')"
+    @keydown.enter.self.prevent="open('detail')"
     @keydown.space.self.prevent="open('detail')"
   >
     <!-- Menu discreto de ações (⋯) no canto superior direito. stop no click E

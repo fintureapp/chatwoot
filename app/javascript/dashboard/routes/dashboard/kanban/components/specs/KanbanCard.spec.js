@@ -40,6 +40,18 @@ describe('KanbanCard (teclado e "Mover para etapa…")', () => {
     wrapper.unmount();
   });
 
+  it('cancela o padrão do Enter (o keypress não ativa o botão que recebe o foco no drawer)', () => {
+    const wrapper = montar();
+    const evento = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      cancelable: true,
+    });
+    wrapper.find('[data-kanban-card]').element.dispatchEvent(evento);
+    expect(evento.defaultPrevented).toBe(true);
+    expect(wrapper.emitted('open')).toHaveLength(1);
+    wrapper.unmount();
+  });
+
   it('não abre o detalhe quando Enter/Espaço vêm do botão do menu', async () => {
     const wrapper = montar();
     const gatilho = wrapper.find('button[aria-haspopup="menu"]');
