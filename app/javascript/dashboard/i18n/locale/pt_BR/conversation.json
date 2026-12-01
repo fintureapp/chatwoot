@@ -239,6 +239,7 @@
       }
     },
     "FOOTER": {
+      "CONTENT_TEMPLATES": "Modelos de conteúdo",
       "MESSAGE_SIGN_TOOLTIP": "Assinatura de mensagem",
       "ENABLE_SIGN_TOOLTIP": "Ativar assinatura",
       "DISABLE_SIGN_TOOLTIP": "Desativar assinatura",

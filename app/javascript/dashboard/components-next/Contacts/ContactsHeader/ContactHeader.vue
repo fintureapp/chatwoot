@@ -101,6 +101,11 @@ const emit = defineEmits([
             <Button
               v-if="isSegmentsView && !isLabelView && !isActiveView"
               icon="i-lucide-trash"
+              :aria-label="
+                $t(
+                  'CONTACTS_LAYOUT.HEADER.ACTIONS.FILTERS.DELETE_SEGMENT.LABEL'
+                )
+              "
               color="slate"
               size="sm"
               variant="ghost"
