@@ -265,7 +265,11 @@ defineExpose({ reload, items });
           'bg-n-alpha-2': isOpen,
         }"
         :title="t('SIDEBAR.NOTIFICATIONS')"
-        :aria-label="t('SIDEBAR.NOTIFICATIONS')"
+        :aria-label="
+          unreadCount
+            ? `${t('SIDEBAR.NOTIFICATIONS')} (${unreadCount})`
+            : t('SIDEBAR.NOTIFICATIONS')
+        "
         :aria-expanded="isOpen"
       >
         <span class="i-lucide-bell size-4 text-n-slate-11" />
