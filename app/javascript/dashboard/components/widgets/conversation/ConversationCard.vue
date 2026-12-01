@@ -136,6 +136,7 @@ watch(
             @click.stop
           >
             <Checkbox v-model="selectedModel" />
+            <span class="sr-only">{{ currentContact.name }}</span>
           </label>
         </template>
       </Avatar>
