@@ -8,6 +8,7 @@
     },
     "FAILED_TO_SEND": "Failed to send",
     "TAB_HEADING": "Conversations",
+    "MINE_HEADING": "My conversations",
     "MENTION_HEADING": "Mentions",
     "UNATTENDED_HEADING": "Unattended",
     "CHANNEL_FILTER": {
@@ -164,6 +165,8 @@
       "LABEL": "Label",
       "TEAM": "Team",
       "AGENT": "Agent",
+      "AGENT_YOU": "Agent: you",
+      "AGENT_LOCKED": "\"Mine\" only shows conversations assigned to you. Use \"All Conversations\" to filter by another agent.",
       "STAGE_NEEDS_INBOX": "Choose an inbox first",
       "NO_OPTIONS": "No options",
       "SEARCH": "Search...",

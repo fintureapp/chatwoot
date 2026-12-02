@@ -8,6 +8,7 @@ describe('#mutations', () => {
 
       mutations[types.SET_CONVERSATION_UNREAD_COUNTS](state, {
         all_count: '3',
+        mine_count: '1',
         inboxes: {
           1: '2',
           2: 0,
@@ -25,6 +26,7 @@ describe('#mutations', () => {
 
       expect(state).toEqual({
         allCount: 3,
+        mineCount: 1,
         inboxes: { 1: 2 },
         labels: { 4: 5 },
         teams: { 6: 7 },
@@ -34,6 +36,7 @@ describe('#mutations', () => {
     it('clears counts when payload is empty', () => {
       const state = {
         allCount: 2,
+        mineCount: 1,
         inboxes: { 1: 2 },
         labels: { 4: 5 },
         teams: { 6: 7 },
@@ -43,6 +46,7 @@ describe('#mutations', () => {
 
       expect(state).toEqual({
         allCount: 0,
+        mineCount: 0,
         inboxes: {},
         labels: {},
         teams: {},
