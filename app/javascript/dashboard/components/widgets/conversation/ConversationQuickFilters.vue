@@ -19,6 +19,9 @@ const props = defineProps({
   modelValue: { type: Object, required: true },
   inboxes: { type: Array, default: () => [] },
   channelGroupsMap: { type: Object, default: () => ({}) },
+  // Atalho "Minhas" da sidebar: o filtro Agente fica preso neste usuário e
+  // aparece como "Agente: você", sem poder ser trocado nem limpo.
+  lockedAgentId: { type: Number, default: null },
 });
 
 const emit = defineEmits(['update:modelValue', 'change']);
@@ -98,7 +101,18 @@ const agentOptions = computed(() =>
   }))
 );
 
-const hasFilters = computed(() => countQuickFilters(props.modelValue) > 0);
+const isAgentLocked = computed(() => Boolean(props.lockedAgentId));
+const lockedAgentValues = () =>
+  isAgentLocked.value ? [props.lockedAgentId] : [];
+
+// O agente travado não conta como filtro escolhido pela pessoa.
+const hasFilters = computed(
+  () =>
+    countQuickFilters({
+      ...props.modelValue,
+      agent: isAgentLocked.value ? [] : props.modelValue.agent,
+    }) > 0
+);
 
 const emitFilters = next => {
   emit('update:modelValue', next);
@@ -106,6 +120,7 @@ const emitFilters = next => {
 };
 
 const update = (key, values) => {
+  if (key === 'agent' && isAgentLocked.value) return;
   const next = { ...props.modelValue, [key]: values };
   // Tipo → Caixa → Coluna: ao mudar um, descarta o que deixou de valer abaixo.
   if (key === 'tipo') {
@@ -123,7 +138,8 @@ const update = (key, values) => {
   emitFilters(next);
 };
 
-const clearAll = () => emitFilters(emptyQuickFilters());
+const clearAll = () =>
+  emitFilters({ ...emptyQuickFilters(), agent: lockedAgentValues() });
 
 // Carrega as colunas das caixas escolhidas (cacheadas no módulo kanban).
 watch(
@@ -183,12 +199,22 @@ const filters = computed(() => [
     icon: 'i-lucide-users',
     options: teamOptions.value,
   },
-  {
-    key: 'agent',
-    label: t('CHAT_LIST.QUICK_FILTERS.AGENT'),
-    icon: 'i-lucide-user-round',
-    options: agentOptions.value,
-  },
+  isAgentLocked.value
+    ? {
+        key: 'agent',
+        label: t('CHAT_LIST.QUICK_FILTERS.AGENT_YOU'),
+        icon: 'i-lucide-user-round-check',
+        // Sem opções: a pílula mostra o rótulo fixo, marcada como ativa.
+        options: [],
+        disabled: true,
+        disabledHint: t('CHAT_LIST.QUICK_FILTERS.AGENT_LOCKED'),
+      }
+    : {
+        key: 'agent',
+        label: t('CHAT_LIST.QUICK_FILTERS.AGENT'),
+        icon: 'i-lucide-user-round',
+        options: agentOptions.value,
+      },
 ]);
 </script>
 

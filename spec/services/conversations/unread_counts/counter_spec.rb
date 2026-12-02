@@ -63,6 +63,7 @@ RSpec.describe Conversations::UnreadCounts::Counter do
 
     expect(result).to eq(
       all_count: 1,
+      mine_count: 0,
       inboxes: { visible_inbox.id.to_s => 1 },
       labels: { label.id.to_s => 1 },
       teams: { visible_team.id.to_s => 1 }
@@ -77,10 +78,23 @@ RSpec.describe Conversations::UnreadCounts::Counter do
 
     expect(result).to eq(
       all_count: 2,
+      mine_count: 0,
       inboxes: { visible_inbox.id.to_s => 1, hidden_inbox.id.to_s => 1 },
       labels: { label.id.to_s => 2 },
       teams: { visible_team.id.to_s => 2 }
     )
+  end
+
+  it 'counts unread conversations assigned to the current user as mine_count' do
+    create_unread_conversation(account: account, inbox: visible_inbox, assignee: agent)
+    create_unread_conversation(account: account, inbox: visible_inbox, assignee: admin)
+    create_unread_conversation(account: account, inbox: visible_inbox)
+    create_unread_conversation(account: account, inbox: hidden_inbox, assignee: agent)
+
+    result = described_class.new(account: account, user: agent).perform
+
+    expect(result[:all_count]).to eq(3)
+    expect(result[:mine_count]).to eq(1)
   end
 
   it 'does not return zero counts or labels hidden from the sidebar' do
@@ -90,6 +104,7 @@ RSpec.describe Conversations::UnreadCounts::Counter do
 
     expect(result).to eq(
       all_count: 1,
+      mine_count: 0,
       inboxes: { visible_inbox.id.to_s => 1 },
       labels: {},
       teams: { visible_team.id.to_s => 1 }

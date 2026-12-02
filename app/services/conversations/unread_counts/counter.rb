@@ -17,12 +17,15 @@ class Conversations::UnreadCounts::Counter
     return empty_counts if permission_mode == :none
 
     ensure_base_cache!
-    ensure_assignment_cache! if assignment_mode?
+    # O cache por responsável sempre é montado: além dos perfis restritos, ele
+    # alimenta o atalho "Minhas" da sidebar (não lidas atribuídas a quem está logado).
+    ensure_assignment_cache!
 
     inbox_counts = unread_inbox_counts
 
     {
       all_count: inbox_counts.values.sum,
+      mine_count: unread_mine_count,
       inboxes: inbox_counts,
       labels: unread_label_counts,
       teams: unread_team_counts
@@ -72,6 +75,12 @@ class Conversations::UnreadCounts::Counter
 
   def unread_inbox_counts
     counts_for_grouped_keys(visible_inbox_ids.index_with { |inbox_id| inbox_keys_for_mode(inbox_id) })
+  end
+
+  # Não lidas atribuídas ao usuário atual, nas caixas que ele enxerga.
+  def unread_mine_count
+    keys = visible_inbox_ids.map { |inbox_id| store.inbox_assignee_key(account.id, inbox_id, user.id) }
+    store.counts_for_keys(keys).values.sum(&:to_i)
   end
 
   def unread_label_counts
@@ -144,10 +153,6 @@ class Conversations::UnreadCounts::Counter
     end
   end
 
-  def assignment_mode?
-    %i[unassigned_and_mine mine].include?(permission_mode)
-  end
-
   def permission_mode
     @permission_mode ||=
       if !custom_role_agent? || permissions.include?(MANAGE_ALL_PERMISSION)
@@ -194,7 +199,7 @@ class Conversations::UnreadCounts::Counter
   end
 
   def empty_counts
-    { all_count: 0, inboxes: {}, labels: {}, teams: {} }
+    { all_count: 0, mine_count: 0, inboxes: {}, labels: {}, teams: {} }
   end
 
   def store

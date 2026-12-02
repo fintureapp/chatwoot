@@ -285,7 +285,21 @@ const activeTeam = computed(() => {
   return {};
 });
 
+// Atalho "Minhas" da sidebar (?escopo=minhas): a lista fica presa às conversas
+// atribuídas ao usuário logado, somando com os demais filtros da barra.
+// É estado do componente (não só a query) porque abrir uma conversa troca a
+// rota para /conversations/:id sem a query, e a lista não pode "soltar" aí.
+const MINE_SCOPE = 'minhas';
+const isMineScope = ref(route.query.escopo === MINE_SCOPE);
+const withMineScope = filters =>
+  isMineScope.value && currentUser.value?.id
+    ? { ...filters, agent: [currentUser.value.id] }
+    : filters;
+
 const pageTitle = computed(() => {
+  if (isMineScope.value) {
+    return t('CHAT_LIST.MINE_HEADING');
+  }
   if (hasAppliedFilters.value) {
     return t('CHAT_LIST.TAB_HEADING');
   }
@@ -671,7 +685,11 @@ function saveQuickFilters() {
     window.localStorage.setItem(
       quickFiltersStorageKey.value,
       JSON.stringify({
-        filters: quickFilters.value,
+        // Em "Minhas" o agente vem do atalho, não da escolha da pessoa:
+        // não pode "vazar" para a visão Todas as conversas.
+        filters: isMineScope.value
+          ? { ...quickFilters.value, agent: [] }
+          : quickFilters.value,
         open: showQuickFilters.value,
       })
     );
@@ -699,7 +717,10 @@ function onToggleQuickFilters() {
   showQuickFilters.value = !showQuickFilters.value;
 }
 
-function onQuickFiltersChange(filters) {
+function onQuickFiltersChange(incoming) {
+  // Em "Minhas" o agente é sempre o usuário logado, aconteça o que acontecer.
+  const filters = withMineScope(incoming);
+  if (filters !== incoming) quickFilters.value = filters;
   // Tipo diferente do atalho da sidebar: tira o ?tipo da URL (e o destaque).
   const routeTipo = route.query.tipo;
   if (
@@ -730,7 +751,7 @@ function onQuickFiltersChange(filters) {
 // Reaplica os filtros lembrados (depois do reset do mount). Atalho da sidebar
 // (?tipo) e pastas têm precedência.
 function restoreSavedQuickFilters() {
-  if (route.query.tipo || props.foldersId) return;
+  if (route.query.tipo || isMineScope.value || props.foldersId) return;
   const saved = readSavedQuickFilters();
   if (!saved?.filters) return;
   const filters = { ...emptyQuickFilters(), ...saved.filters };
@@ -760,6 +781,37 @@ watch(
   () => route.query.tipo,
   tipo => {
     if (tipo) applyTipoFromRoute();
+  }
+);
+
+// Atalho "Minhas": mantém os filtros lembrados (Tipo, Caixa, Status…) e prende
+// o Agente ao usuário logado, com a barra aberta para a pílula travada aparecer.
+function applyMineScopeFromRoute() {
+  if (!isMineScope.value || props.foldersId) return;
+  const saved = readSavedQuickFilters()?.filters || {};
+  quickFilters.value = withMineScope({
+    ...emptyQuickFilters(),
+    ...saved,
+    agent: [],
+  });
+  showQuickFilters.value = true;
+  onQuickFiltersChange(quickFilters.value);
+}
+
+watch(
+  () => [route.name, route.query.escopo],
+  ([name, escopo]) => {
+    if (escopo === MINE_SCOPE) {
+      isMineScope.value = true;
+      applyMineScopeFromRoute();
+      return;
+    }
+    // Só sai de "Minhas" ao voltar para a lista geral (Todas as conversas ou
+    // um atalho de canal). Abrir uma conversa mantém o escopo.
+    if (!isMineScope.value || name !== 'home') return;
+    isMineScope.value = false;
+    quickFilters.value = { ...quickFilters.value, agent: [] };
+    onQuickFiltersChange(quickFilters.value);
   }
 );
 
@@ -953,6 +1005,7 @@ onMounted(() => {
   resetAndFetchData();
   applyTipoFromRoute();
   restoreSavedQuickFilters();
+  applyMineScopeFromRoute();
   if (hasActiveFolders.value) {
     store.dispatch('campaigns/get');
   }
@@ -1056,6 +1109,7 @@ watch(conversationFilters, (newVal, oldVal) => {
       v-model="quickFilters"
       :inboxes="inboxesList"
       :channel-groups-map="channelGroupsMap"
+      :locked-agent-id="isMineScope ? currentUser?.id : null"
       @change="onQuickFiltersChange"
     />
 

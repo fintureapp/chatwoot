@@ -51,6 +51,18 @@ describe('#getters', () => {
     expect(getters.getAllUnreadCount(state)).toBe(7);
   });
 
+  it('returns unread count of conversations assigned to the current user', () => {
+    const state = {
+      allCount: 7,
+      mineCount: 2,
+      inboxes: {},
+      labels: {},
+      teams: {},
+    };
+
+    expect(getters.getMineUnreadCount(state)).toBe(2);
+  });
+
   it('returns unread count maps', () => {
     const state = {
       allCount: 0,

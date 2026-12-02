@@ -8,6 +8,7 @@
     },
     "FAILED_TO_SEND": "Falha ao enviar",
     "TAB_HEADING": "Conversas",
+    "MINE_HEADING": "Minhas conversas",
     "MENTION_HEADING": "Menções",
     "UNATTENDED_HEADING": "Não Atendidas",
     "CHANNEL_FILTER": {
@@ -161,6 +162,8 @@
       "LABEL": "Etiqueta",
       "TEAM": "Time",
       "AGENT": "Agente",
+      "AGENT_YOU": "Agente: você",
+      "AGENT_LOCKED": "Em \"Minhas\" só aparecem as conversas atribuídas a você. Use \"Todas as conversas\" para filtrar por outro agente.",
       "STAGE_NEEDS_INBOX": "Escolha uma caixa antes",
       "NO_OPTIONS": "Nenhuma opção",
       "SEARCH": "Buscar...",

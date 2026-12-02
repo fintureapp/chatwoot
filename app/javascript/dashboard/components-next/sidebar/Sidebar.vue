@@ -193,6 +193,9 @@ const labels = useMapGetter('labels/getLabelsOnSidebar');
 const allUnreadCount = useMapGetter(
   'conversationUnreadCounts/getAllUnreadCount'
 );
+const mineUnreadCount = useMapGetter(
+  'conversationUnreadCounts/getMineUnreadCount'
+);
 const getInboxUnreadCount = useMapGetter(
   'conversationUnreadCounts/getInboxUnreadCount'
 );
@@ -371,6 +374,15 @@ const menuItems = computed(() => {
       label: t('SIDEBAR.CONVERSATIONS'),
       icon: 'i-lucide-message-circle',
       children: [
+        // "Minhas": atalho para Conversas já restrito às conversas atribuídas a
+        // quem está logado (?escopo=minhas). A lista trava o filtro "Agente".
+        {
+          name: 'Mine',
+          label: t('SIDEBAR.MINE_CONVERSATIONS'),
+          icon: 'i-lucide-user-round-check',
+          badgeCount: mineUnreadCount.value,
+          to: accountScopedRoute('home', {}, { escopo: 'minhas' }),
+        },
         {
           name: 'All',
           label: t('SIDEBAR.ALL_CONVERSATIONS'),
