@@ -49,8 +49,12 @@ YAML
 
 if $AZ acr task show -r "$REGISTRY" -n "$TASK" -o none 2>/dev/null; then
   $AZ acr task update -r "$REGISTRY" -n "$TASK" --file "$TMP/task.yaml" -o none
-  # "t1" é o nome que o az dá ao timer criado com --schedule.
-  $AZ acr task timer update -r "$REGISTRY" -n "$TASK" --timer-name t1 --schedule "$SCHEDULE" -o none
+  # "t1" é o nome que o az dá ao timer criado com --schedule. Reaplicar o mesmo
+  # cron falha com DuplicateTimerTriggersNotSupported, então só muda se diferir.
+  CURRENT=$($AZ acr task show -r "$REGISTRY" -n "$TASK" --query "trigger.timerTriggers[0].schedule" -o tsv | tr -d '\r')
+  if [ "$CURRENT" != "$SCHEDULE" ]; then
+    $AZ acr task timer update -r "$REGISTRY" -n "$TASK" --timer-name t1 --schedule "$SCHEDULE" -o none
+  fi
 else
   $AZ acr task create -r "$REGISTRY" -n "$TASK" --context /dev/null --file "$TMP/task.yaml" \
     --schedule "$SCHEDULE" --assign-identity --timeout 3600 -o none
