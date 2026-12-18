@@ -7,6 +7,36 @@ export const findPendingMessageIndex = (chat, message) => {
   );
 };
 
+// A message that only exists in the browser (sending or failed) still carries
+// its temporary id, which is the same value sent to the server as echo_id.
+export const isUnsentMessage = ({ id, echo_id: echoId }) =>
+  !!echoId && id === echoId;
+
+// Combines the messages already in the store with the latest ones returned by
+// the server, which may have been requested before the agent sent a message.
+// - messages returned by the server win over the local copy;
+// - local messages newer than that response are kept;
+// - older local messages are dropped, otherwise there would be a gap between
+//   them and the response (scrolling up loads them again);
+// - unsent messages are always kept, the server knows nothing about them.
+export const mergeLatestMessages = (
+  currentMessages = [],
+  latestMessages = [],
+  unsentMessages = []
+) => {
+  const latestIds = new Set(latestMessages.map(({ id }) => id));
+  const oldestLatestId = Math.min(...latestIds);
+  const newerMessages = currentMessages.filter(
+    message =>
+      !isUnsentMessage(message) &&
+      !latestIds.has(message.id) &&
+      (!latestIds.size || message.id > oldestLatestId)
+  );
+  return [...latestMessages, ...newerMessages, ...unsentMessages].sort(
+    (a, b) => a.created_at - b.created_at
+  );
+};
+
 export const filterByStatus = (chatStatus, filterStatus) =>
   filterStatus === 'all' ? true : chatStatus === filterStatus;
 

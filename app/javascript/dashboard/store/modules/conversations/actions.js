@@ -105,6 +105,36 @@ const actions = {
     }
   },
 
+  // Loads the most recent messages. It does not page back from a message that is
+  // already in the store, because that one may come from an outdated list and
+  // everything sent after it would be left out.
+  fetchLatestMessages: async (
+    { commit, dispatch },
+    { conversationId, after }
+  ) => {
+    const {
+      data: { meta, payload },
+    } = await MessageApi.getPreviousMessages({ conversationId });
+    commit(`conversationMetadata/${types.SET_CONVERSATION_METADATA}`, {
+      id: conversationId,
+      data: meta,
+    });
+    commit(types.SET_LATEST_MESSAGES, { id: conversationId, data: payload });
+    if (!payload.length) {
+      commit(types.SET_ALL_MESSAGES_LOADED, conversationId);
+      return;
+    }
+    // Link to an older message: also load everything from it onwards.
+    const [{ id: oldestId }] = payload;
+    if (after && Number(after) < oldestId) {
+      await dispatch('fetchPreviousMessages', {
+        conversationId,
+        after,
+        before: oldestId,
+      });
+    }
+  },
+
   fetchAllAttachments: async ({ commit }, conversationId) => {
     let attachments = [];
 
@@ -196,14 +226,13 @@ const actions = {
     commit(types.CLEAR_ALL_MESSAGES_LOADED, data.id);
     if (data.dataFetched === undefined) {
       try {
-        await dispatch('fetchPreviousMessages', {
-          after,
-          before: data.messages[0].id,
+        await dispatch('fetchLatestMessages', {
           conversationId: data.id,
+          after,
         });
         commit(types.SET_CHAT_DATA_FETCHED, data.id);
       } catch (error) {
-        // Ignore error
+        // dataFetched stays undefined, so opening the conversation again retries
       }
     }
   },

@@ -1,7 +1,11 @@
 import types from '../../mutation-types';
 import getters, { getSelectedChatConversation } from './getters';
 import actions from './actions';
-import { findPendingMessageIndex } from './helpers';
+import {
+  findPendingMessageIndex,
+  isUnsentMessage,
+  mergeLatestMessages,
+} from './helpers';
 import { MESSAGE_STATUS } from 'shared/constants/messages';
 import wootConstants from 'dashboard/constants/globals';
 import { BUS_EVENTS } from '../../../../shared/constants/busEvents';
@@ -21,12 +25,31 @@ const state = {
   conversationParticipants: [],
   conversationLastSeen: null,
   syncConversationsMessages: {},
+  // Messages being sent or that failed, by conversation id. They live outside
+  // allConversations because the list is emptied/replaced on filter changes.
+  unsentMessages: {},
   conversationFilters: {},
   copilotAssistant: {},
 };
 
 const getConversationById = _state => conversationId => {
   return _state.allConversations.find(c => c.id === conversationId);
+};
+
+const getUnsentMessages = (_state, conversationId) =>
+  _state.unsentMessages?.[conversationId] || [];
+
+const trackUnsentMessage = (_state, message) => {
+  const { conversation_id: conversationId, echo_id: echoId } = message;
+  if (!echoId) return;
+
+  const others = getUnsentMessages(_state, conversationId).filter(
+    ({ id }) => id !== echoId
+  );
+  _state.unsentMessages = {
+    ..._state.unsentMessages,
+    [conversationId]: isUnsentMessage(message) ? [...others, message] : others,
+  };
 };
 
 // mutations
@@ -44,7 +67,17 @@ export const mutations = {
         // Added this to fix the issue of the conversation not being updated
         // When reconnecting to the websocket. If the selectedChatId is not the same as
         // the conversation.id in the store, replace the existing conversation with the new one
-        newAllConversations[indexInCurrentList] = conversation;
+        // The list may have been requested before a message was sent, so newer
+        // messages are kept. dataFetched is dropped on purpose: opening the
+        // conversation again loads its latest messages.
+        newAllConversations[indexInCurrentList] = {
+          ...conversation,
+          messages: mergeLatestMessages(
+            newAllConversations[indexInCurrentList].messages,
+            conversation.messages,
+            getUnsentMessages(_state, conversation.id)
+          ),
+        };
       } else {
         // If the conversation is already in the list and selectedChatId is the same,
         // replace all data except the messages array, attachments, dataFetched, allMessagesLoaded
@@ -93,6 +126,16 @@ export const mutations = {
     const [chat] = _state.allConversations.filter(c => c.id === id);
     if (!chat) return;
     chat.messages = data;
+  },
+
+  [types.SET_LATEST_MESSAGES](_state, { id, data }) {
+    const chat = getConversationById(_state)(id);
+    if (!chat) return;
+    chat.messages = mergeLatestMessages(
+      chat.messages,
+      data,
+      getUnsentMessages(_state, id)
+    );
   },
 
   [types.SET_CHAT_DATA_FETCHED](_state, conversationId) {
@@ -205,17 +248,35 @@ export const mutations = {
     });
   },
 
-  [types.ADD_MESSAGE]({ allConversations, selectedChatId }, message) {
-    const { conversation_id: conversationId } = message;
+  [types.ADD_MESSAGE](_state, message) {
+    const { allConversations, selectedChatId } = _state;
+    const { conversation_id: conversationId, echo_id: echoId } = message;
     const [chat] = getSelectedChatConversation({
       allConversations,
       selectedChatId: conversationId,
     });
+
+    // The server saved the message but the response was lost: the websocket
+    // already delivered it, so it must not show up as failed.
+    const isAlreadySaved =
+      isUnsentMessage(message) &&
+      chat?.messages.some(m => m.echo_id === echoId && m.id !== echoId);
+    if (isAlreadySaved) return;
+
+    trackUnsentMessage(_state, message);
     if (!chat) return;
 
     const pendingMessageIndex = findPendingMessageIndex(chat, message);
     if (pendingMessageIndex !== -1) {
       chat.messages[pendingMessageIndex] = message;
+      // The saved message may have been loaded while its pending copy was still
+      // on screen: keep only one of them.
+      const duplicateIndex = chat.messages.findIndex(
+        ({ id }, index) => id === echoId && index !== pendingMessageIndex
+      );
+      if (echoId && duplicateIndex !== -1) {
+        chat.messages.splice(duplicateIndex, 1);
+      }
     } else {
       chat.messages.push(message);
       chat.timestamp = message.created_at;

@@ -736,14 +736,29 @@ describe('#addMentions', () => {
         [types.CLEAR_ALL_MESSAGES_LOADED, 42],
         [types.SET_CHAT_DATA_FETCHED, 42],
       ]);
-      expect(localDispatch).toHaveBeenCalledWith('fetchPreviousMessages', {
+      expect(localDispatch).toHaveBeenCalledWith('fetchLatestMessages', {
         after: 99,
-        before: 100,
         conversationId: 42,
       });
     });
 
-    it('should not dispatch fetchPreviousMessages if dataFetched is already set', async () => {
+    it('should leave dataFetched unset when the messages could not be loaded', async () => {
+      const localCommit = vi.fn();
+      const localDispatch = vi.fn().mockRejectedValue(new Error('network'));
+      const data = { id: 42, messages: [{ id: 100 }] };
+
+      await actions.setActiveChat(
+        { commit: localCommit, dispatch: localDispatch },
+        { data }
+      );
+
+      expect(localCommit).not.toHaveBeenCalledWith(
+        types.SET_CHAT_DATA_FETCHED,
+        42
+      );
+    });
+
+    it('should not fetch messages if dataFetched is already set', async () => {
       const localCommit = vi.fn();
       const localDispatch = vi.fn();
       const data = { id: 42, messages: [{ id: 100 }], dataFetched: true };

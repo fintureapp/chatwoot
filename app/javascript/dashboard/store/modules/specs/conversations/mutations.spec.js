@@ -292,8 +292,8 @@ describe('#mutations', () => {
 
   describe('#SET_ALL_CONVERSATION', () => {
     it('set all conversation', () => {
-      const state = { allConversations: [{ id: 1 }] };
-      const data = [{ id: 1, name: 'test' }];
+      const state = { allConversations: [{ id: 1, messages: [] }] };
+      const data = [{ id: 1, name: 'test', messages: [] }];
       mutations[types.SET_ALL_CONVERSATION](state, data);
       expect(state.allConversations).toEqual(data);
     });
@@ -344,10 +344,10 @@ describe('#mutations', () => {
 
     it('set all conversation in reconnect if selected chat id and conversation id is not the same', () => {
       const state = {
-        allConversations: [{ id: 1, status: 'open' }],
+        allConversations: [{ id: 1, status: 'open', messages: [] }],
         selectedChatId: 2,
       };
-      const data = [{ id: 1, name: 'test', status: 'resolved' }];
+      const data = [{ id: 1, name: 'test', status: 'resolved', messages: [] }];
       mutations[types.SET_ALL_CONVERSATION](state, data);
       expect(state.allConversations).toEqual(data);
     });
